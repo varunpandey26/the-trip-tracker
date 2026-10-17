@@ -1,0 +1,111 @@
+# Decisions Log
+
+Chronological record of what was decided, in the order the discussion happened. **Superseded** items are kept so you can see why current rules look the way they do. The latest entry on a topic wins.
+
+## Phase 1 — Idea
+1. Mobile-only app (not desktop) for groups on a trip (e.g., 5 people by car).
+2. Creator creates a trip and gets a 6-character alphanumeric code (`xx-xx-xx`); others join with it.
+3. Same live dashboard for everyone: total spent, what it was spent on, who spent what on which thing and where, who owes whom; real-time updates.
+4. Expenses: amount, category (hotel, fuel, food, recreation, etc.), automatic location; map view of who spent what and where.
+
+## Phase 2 — Splits, accounts, lifecycle
+5. Equal split by default; add-expense dialog lets you pick who shares it (e.g., only B, C, D), so A and E owe nothing for it.
+6. A **"mark as settled"** button exists (later replaced by the I've-paid/Received flow, see 64–66).
+7. Default login is **Google**; each trip is backed up to Drive as one JSON file updated in place.
+8. People can **join mid-trip**; expenses are calculated accordingly.
+9. Creator can **close the trip and remove members**.
+10. Members can edit/delete their own entries; **logs are maintained for every add/delete/edit**.
+11. When the trip ends, nobody can add/remove entries, and everyone must have settled.
+12. Currency: originally "the person's Google account currency with real-time conversion" → **superseded by 18** (single trip currency).
+13. **Offline support** with a visible offline mode UI and update on reconnect.
+14. Location: automatic, **user has no control** (no change, no skip). Later softened, see 70.
+15. Extras all **in**: receipt option in expense dialog; PDF export of trip summary; push notifications; budget limit alerts with a creator-set estimated budget; **no route tracking** (map pins only).
+16. Platforms: **iOS and Android**.
+
+## Phase 3 — Currency, Drive, removal
+17. Firebase to be discussed later in tech; Drive is a **backup center**; the app operates on JSON files; JSON backed up to **each user's Drive**; **restorable**; old trips viewable in the same dashboard **read-only**.
+18. **Currency = region of the trip creator; all members share it.** (Supersedes 12.)
+19. **Removal prompt:** shows who owes whom; options **"Split between other members"** and **"Already settled, remove!"**.
+20. Conflicts are essentially avoided: each member has their own node and cannot touch another's.
+21. Location permission: requiring it was agreed (later superseded by 70).
+
+## Phase 4 — Settlement and budget semantics
+22. Settlement originally: A says paid ₹500 to B; B can accept or reject; accepted = settled. (Evolved in 64–66.)
+23. Redistribution on removal follows each expense's original split group (3-person expense → those 3; shared-by-all → all remaining).
+24. Removed members' expenses stay in history and log.
+25. Budget alerts at 80% and 100% kept.
+26. **Per-person budget = total ÷ members**; dashboard shows each person's paid vs share as a percentage (e.g., 200%, 200%, 100%, 0%, 0%).
+27. Each member has their own Drive copy; a removed member keeps data up to removal.
+28. Budget share recalculates live on member count changes.
+29. Per-person alerts enabled.
+30. **Budget is just an estimate**; it never limits, stops, or filters; amounts keep increasing.
+31. Rejected settlement shows a Rejected status with Retry.
+32. **Net balance** (Paid − Fair share, with fair share the sum of included portions) drives who owes whom; the budget percentage is a separate indicator.
+
+## Phase 5 — Tech and costing
+33. **React Native (Expo)**, TypeScript, **Firebase** (Auth, Firestore, Storage, Functions, FCM).
+34. Audience: **personal/friends**; only an Android device for testing.
+35. Costing reviewed; **Blaze plan chosen**.
+36. Setup (Firebase/Google Cloud etc.) is deferred ("we will set up everything later").
+
+## Phase 6 — Brand
+37. App name **The Trip Tracker**. Brand identity (teal/navy/orange/sand, pin logo with split circle) and six core screens approved ("everything is fine for now").
+
+## Phase 7 — Data model and lifecycle details
+38. Display name = Google name with optional per-trip nickname.
+39. Removed member who tries to rejoin is **blocked until re-approved**.
+40. **Members cannot leave on their own.**
+41. **Admin transfer** allowed; no acceptance needed; confirmation pop-up with OK faded for **3 seconds**; previous admin loses creator/admin rights.
+42. **Custom categories** allowed by any member; synced to all; used colours/icons not offered.
+43. Members can only log expenses **they paid themselves**.
+44. **Soft delete** with log retention; edits keep old and new values.
+45. Trip states **active / closing / closed** defined (see `trip-lifecycle.md`).
+46. **Firebase is temporary**: it only holds the live trip; after closed and a **7-day lock** the room is deleted; Drive holds the permanent record. Receipt photos must be copied to Drive.
+47. Live totals computed **on-device** (instant); server summary only for loading/alerts.
+48. **Closing:** admin ends trip (active → closing), no expense adds/edits/deletes and no removals; only settlements. Admin explicitly closes after all settled. Never automatic.
+49. On closing/closed, every member is notified to sync Drive now; **7-day lock starts at closed** (not at closing).
+50. **Drive access is mandatory**; denying it blocks the app. Revoking later blocks until re-granted.
+51. A removed member's snapshot is stored in the app locally (until uninstall) and restorable if backed up to Drive; it contains **data up to removal only**.
+
+## Phase 8 — Money math
+52. Money stored as **integer minor units**.
+53. Uneven-split remainder given by a **deterministic rule from the expense ID**.
+54. Timestamps at entry, **no backdating**.
+55. Late joiners aren't charged for earlier expenses; budget share counts from joining.
+56. Removal when removed person is owed: same two options; their expenses stay; leftovers noted in the closed section.
+57. **Pending settlements do not count in balances.**
+58. Net = Paid − Fair share + settlements sent − settlements received.
+59. **Greedy fewest-payments** algorithm.
+60. Close requires every net balance exactly zero.
+61. Budget percentage = paid ÷ (budget ÷ current members); settlements don't affect it.
+62. Edits after settlements: settlements stay as records; balances recompute.
+63. **No custom split amounts/percentages**; no "version 1 vs later" split: everything discussed ships in the first version.
+
+## Phase 9 — Settlement flow (final)
+64. Partial payments / amounts are **not tracked**. The app just shows "B owes A ₹X".
+65. B pays outside the app, taps **"I've paid"** → A is notified → A taps **Received** (settled) or **Not received** (Rejected + Retry). (Supersedes any partial-payment or free-amount ideas.)
+66. **Force-settle** by admin allowed; noted in the closed section.
+
+## Phase 10 — Offline, notifications, Drive
+67. Offline-capable actions: own expense add/edit/delete and settlement taps. Online-only: create/join trip, remove member, end/close trip, admin transfer, force-settle, budget admin actions.
+68. Closing gate is **manual**: the admin sees who hasn't synced and chooses wait or end anyway; late syncs after the end are rejected by the server.
+69. Receipt photos upload in the background with retries.
+70. **Location never blocks an expense.** No fix → last known location if < 2 minutes old; otherwise save without GPS and a note "location not captured". Same if permission is denied (**supersedes 14 and 21**'s blocking). No waiting/holding.
+71. **Location-off banner** visible to all members naming who has it off; that person gets a reminder.
+72. Timestamps: device time and server time; server time decides order.
+73. Notifications: new expense → only people in the split; others see it in the feed. Other events as listed in `notifications.md`; **no additional events**.
+74. Budget alerts once per threshold, re-arm on edit; group to all, personal to that person.
+75. **Budget editable by the creator/admin for the whole trip**; **"reset meter" = set budget equal to current total spent** (meter shows 100% then).
+76. Backup reminders when closing starts, when closed, day 3, day 6.
+77. Drive: folder per trip with `trip.json` and `receipts/`; backups continuous; JSON includes everything incl. deleted expenses and full audit log with a schema version; restore read-only or reconnect to the live trip; "last backed up" status.
+
+## Phase 11 — Screens and finishing details
+78. Trip list with Active / Closing / Closed-restored groups.
+79. Create trip form: name and budget only (no end date or photo).
+80. Members screen, Activity log, Closed-trip view, PDF, Settings as listed in `ui-screens.md`.
+81. **Both light and dark themes** required. **English only.** Friendly empty/error copy.
+82. PDF contents agreed; **no map image** assumed.
+83. Documentation structure agreed: `CLAUDE.md` + `docs/` folder with categorised markdown files (this folder).
+
+## Process rule from the owner
+**Do not implement or create application code until the owner specifically asks.** Discussion and understanding come first.
