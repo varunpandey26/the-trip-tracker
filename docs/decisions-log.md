@@ -107,5 +107,13 @@ Chronological record of what was decided, in the order the discussion happened. 
 82. PDF contents agreed; **no map image** assumed.
 83. Documentation structure agreed: `CLAUDE.md` + `docs/` folder with categorised markdown files (this folder).
 
+## Phase 12 — Dark palette
+84. **Dark palette approved** (navy-based surfaces, sand text, Lagoon teal `#2BC3AF`, brightened money colours, dark-tint category chips). Saved in `brand.md`.
+85. **Text/icons on orange CTAs are navy `#12263A` in both themes** (white failed contrast). Supersedes the white label in the first light mockups.
+86. **Percentages above 100% use a neutral colour, not red**; red is only for "you owe". Supersedes the red percentages in the first dashboard mockup (resolves open item 7).
+87. Missing screens are designed in light and dark side by side, in this order: (1) trip list + create trip, (2) members + removal/admin-transfer dialogs, (3) activity log + end-trip sync gate, (4) closed-trip view + PDF layout, (5) settings + banners + empty states.
+
+88. Round-2 screens designed in light and dark (trip list, create trip, members, removal prompt, admin transfer, activity log, end-trip sync gate, budget edit/reset, closed-trip view, PDF page 1, settings, banners, empty/error states). Documented in `ui-screens.md`. Design choices made by Claude, pending owner review: **"Wait" is the orange primary on the sync gate and "End anyway" is a red outline**; the removal prompt label drops the "!"; theme setting is System / Light / Dark; the PDF is always light.
+
 ## Process rule from the owner
 **Do not implement or create application code until the owner specifically asks.** Discussion and understanding come first.

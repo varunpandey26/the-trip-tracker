@@ -9,7 +9,7 @@ Things **not yet decided**. Do not invent answers; ask the owner. A recommendati
 4. **Force-settle confirmation prompt.** Proposed to reuse the 3-second faded OK pattern. Confirm.
 5. **Edit/delete after a settlement line was already confirmed.** Behaviour is defined (recompute), but check whether the UI should warn the editor and notify the affected people. *Recommendation:* warn and notify.
 6. **Nickname editing.** Can a member change their nickname mid-trip? *Recommendation:* yes, shown in the log.
-7. **Budget percentage colour above 100%.** Mockups show red; a neutral/positive colour may fit better because paying more than your share means you are owed money. *Recommendation:* neutral colour, red only for "you owe".
+7. ~~Budget percentage colour above 100%~~ — **RESOLVED:** neutral colour; red only for "you owe" (see `brand.md`).
 8. **Is a map image wanted in the PDF?** Assumed **no**.
 
 ## Trip code
@@ -26,8 +26,8 @@ Things **not yet decided**. Do not invent answers; ask the owner. A recommendati
 15. **OAuth Testing-mode behaviour.** Verify token/refresh behaviour with the Drive scope for background backups before relying on it.
 
 ## Design
-16. **Dark theme** palette and dark versions of all screens: not designed yet.
-17. **Undesigned screens** (trip list, create trip, members, activity, closed-trip view, PDF layout, settings, dialogs, banners, empty/error states): see `ui-screens.md`.
+16. ~~Dark theme palette~~ — **RESOLVED** (see `brand.md`). Dark versions of the missing screens are being designed together with their light versions.
+17. ~~Undesigned screens~~ — **DESIGNED** in light and dark (see `ui-screens.md`, "Designed in round 2"). **Pending owner review/approval.** Not yet designed: the force-settle confirmation dialog, PDF page 2 (expense list), the per-trip pending-settlements card on the dashboard, and the by-category breakdown on the live dashboard.
 18. **Production icon set** for React Native (mockups used Tabler-style icons).
 19. **Final app icon** artwork and adaptive-icon variants for Android.
 

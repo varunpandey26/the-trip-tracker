@@ -1,6 +1,11 @@
 # Brand Identity
 
-Approved by the owner ("everything is fine for now"). The first mockups were shown in light theme only. **A dark theme is required** and its palette is **not yet designed** (see `open-items.md`).
+Approved by the owner ("everything is fine for now"). The first mockups were shown in light theme. **Both light and dark themes are required.** The dark palette is defined below and was approved by the owner (Oct 2026), together with two cross-theme rules: **navy text on orange buttons** and **neutral (not red) colour for percentages above 100%**.
+
+## Cross-theme rules (apply to light AND dark)
+1. **Text and icons on the orange CTA are navy `#12263A`, never white.** White on `#FF7A45` is only about 2.6:1 contrast (fails the 4.5:1 minimum); navy on orange is about 5.9:1. This overrides the white label used in the first light-theme mockups.
+2. **Percentages above 100% are neutral (primary text colour), never red.** Paying more than your share means you are owed money, so red is reserved for **"you owe"**. All percentages stay neutral; only owed/owing amounts use green/red.
+3. Red = you owe, green = you're owed, amber = budget warning, grey = offline/pending. Do not reuse these colours for anything else.
 
 ## Name and tagline
 - **Name:** The Trip Tracker
@@ -18,7 +23,7 @@ Approved by the owner ("everything is fine for now"). The first mockups were sho
 |---|---|---|
 | Compass teal | `#0E9F8E` | Primary brand colour, headers, active states, member chips |
 | Midnight road | `#12263A` | Text, dark surfaces, total-spent card |
-| Sunset orange | `#FF7A45` | Accent and the **one** main CTA per screen, centre add button |
+| Sunset orange | `#FF7A45` | Accent and the **one** main CTA per screen, centre add button (**label/icon colour navy `#12263A`**) |
 | Trail sand | `#F6F1E7` | App background |
 | White | `#FFFFFF` | Cards |
 
@@ -67,5 +72,46 @@ Custom categories get colours/icons **not already used** by another category.
 - Errors: say what happened and what to do, one sentence. Empty states are an invitation ("Start your first trip" with a short line and a verb CTA).
 - Language: **English only**.
 
-## Dark theme (to be designed)
-Required. Principles to follow when designing it: keep teal as primary, navy becomes the surface base, sand becomes a deep neutral, keep the orange CTA, keep money colours (green/red/amber) with enough contrast, and check category chip contrast on dark surfaces.
+## Dark theme palette (approved)
+Principles: navy-based surfaces (not pure black), sand text, teal lightened for contrast, orange CTA unchanged (navy label), money colours brightened, category chips are dark tints with light text.
+
+### Surfaces and text
+| Name | Hex | Use |
+|---|---|---|
+| Night road | `#0B1722` | App background |
+| Midnight card | `#12263A` | Cards, bottom bar |
+| Raised | `#1A3350` | Sheets, inputs, total-spent card |
+| Hairline | `#24415A` | Borders, dividers, unselected chips |
+| Card border | `#1C3550` | Subtle card outline |
+| Sand text | `#F3EFE6` | Primary text |
+| Mist | `#A9B6C3` | Secondary text |
+| Muted | `#7B8A99` | Placeholders, metadata |
+| Lagoon teal | `#2BC3AF` | Primary colour, active nav, links, selected-chip fill (text on it `#06222A`) |
+| Sunset orange | `#FF7A45` | CTA (label/icon navy `#12263A`) |
+
+### Money and status (dark)
+| State | Hex |
+|---|---|
+| You're owed | `#3DD68C` |
+| You owe | `#FF6B70` |
+| Budget warning (80%) | `#FFB84D` |
+| Offline / pending | `#9AA8B6` |
+
+### Category chips (dark) and map pins
+| Category | Chip background | Chip text | Pin colour |
+|---|---|---|---|
+| Fuel | `#3A2C10` | `#FAC775` | `#EF9F27` |
+| Food | `#3D2018` | `#F5C4B3` | `#F0724A` |
+| Stay | `#29254F` | `#CECBF6` | `#8E86E8` |
+| Fun | `#3F1D2E` | `#F4C0D1` | `#E86B96` |
+| Transport | `#14304D` | `#B5D4F4` | `#4D9BE8` |
+| Other | `#2B3036` | `#D3D1C7` | `#9AA0A6` |
+
+### Dark map style
+Land `#14232F`, roads `#24394A`, water `#10304A`.
+
+### Dark theme usage notes
+- Selected "split among" chips: Lagoon teal fill with `#06222A` text; unselected: Hairline `#24415A` fill, Mist text, struck through.
+- Progress bars: track `rgba(255,255,255,.14)`, fill amber at ≥80%.
+- Bottom nav: Midnight card background with a Hairline top border; raised orange Add button with navy plus icon.
+- Dark mode follows the device setting by default (with an in-app override in Settings).
