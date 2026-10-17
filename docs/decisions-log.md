@@ -115,5 +115,11 @@ Chronological record of what was decided, in the order the discussion happened. 
 
 88. Round-2 screens designed in light and dark (trip list, create trip, members, removal prompt, admin transfer, activity log, end-trip sync gate, budget edit/reset, closed-trip view, PDF page 1, settings, banners, empty/error states). Documented in `ui-screens.md`. Design choices made by Claude, pending owner review: **"Wait" is the orange primary on the sync gate and "End anyway" is a red outline**; the removal prompt label drops the "!"; theme setting is System / Light / Dark; the PDF is always light.
 
+## Phase 13 — Development plan
+89. **Phases 0–9 approved** in the proposed order (foundations, money engine, auth/trips/members, expenses and live dashboard, rules and Functions core, offline and sync, settlements and budget, map/receipts/notifications, Drive backup/restore/PDF/lock, hardening and release). Money engine and security rules are built and tested **before** the screens that depend on them. See `development-plan.md`.
+90. **Setup:** Claude guides the owner **step by step** through Firebase and Google Cloud setup; the owner performs it.
+91. **Git:** only `main`; **push to GitHub after every 10 to 15 commits** ("mega push"), not after every commit.
+92. **No time estimates.**
+
 ## Process rule from the owner
 **Do not implement or create application code until the owner specifically asks.** Discussion and understanding come first.

@@ -11,20 +11,23 @@ Reading order for a new session:
 2. `docs/product-overview.md`
 3. `docs/decisions-log.md` (what was decided, and what was superseded)
 4. `docs/open-items.md` (what is NOT decided yet; never invent answers for these, ask the owner)
+4b. `docs/development-plan.md` (phases, git workflow, which open items block which phase)
 5. The topic files for the task at hand (lifecycle, expenses, money math, settlements, budget, offline, notifications, drive backup, location, data model, tech stack, brand, UI screens)
 
 ## Current project status
 
-- Phase: **specification complete, no application code written yet.**
-- Repo state: docs only. No Firebase / Google Cloud project exists yet (owner will set up later).
-- Owner's instruction: **do not write application code, create app files, or scaffold the project until the owner explicitly asks.** Discussion and documentation come first.
+- Phase: **specification and screen designs complete; development plan approved; no application code written yet.**
+- Repo state: docs only. No Firebase / Google Cloud project exists yet. When Phase 0 starts, **guide the owner step by step** through the Firebase and Google Cloud setup; the owner performs the steps.
+- Owner's instruction: **do not write application code, create app files, or scaffold the project until the owner explicitly asks.** The owner will say when to begin Phase 0.
+- The build order, scope, tests, and "done when" checks for every phase are in `docs/development-plan.md`. Follow it phase by phase and tick the Progress list there.
 
 ## Working agreements with the owner
 
 - Ask questions in groups, with your recommendation first, so the owner can answer "agree" or correct. Do not ask for things already in the docs.
 - Never guess on items listed in `docs/open-items.md`. Ask.
 - When a decision changes, update the relevant doc **and** append to `docs/decisions-log.md` (mark what it supersedes).
-- Do not commit or push unless the owner asks. Commit messages follow the attribution rules supplied by the harness.
+- **Git workflow (decided):** only the `main` branch, no feature branches or PRs. Commit small and often once development has started. **Push to GitHub in a batch after every 10 to 15 commits** (a "mega push"), and at the end of a phase if fewer are pending. Until the owner asks for development to start, commit/push only when asked. Commit messages follow the attribution rules supplied by the harness.
+- No time estimates; just continue phase by phase.
 - Keep explanations plain and short. The owner is comfortable with React Native / JavaScript, not Dart.
 - Only an Android device is available for testing. iOS is built to be supported but is unverified until an iPhone is available.
 

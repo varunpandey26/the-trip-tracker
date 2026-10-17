@@ -30,6 +30,7 @@ This folder is the complete specification of **The Trip Tracker**, captured from
 | `firebase-and-costing.md` | Firebase services used, free quotas, usage estimates, when billing starts |
 | `brand.md` | Name, logo, colours, typography, voice, category colours, shape language |
 | `ui-screens.md` | Every screen, designed and not yet designed, with behaviour |
+| `development-plan.md` | End-to-end build plan: Phases 0–9, git workflow, definition of done, open items per phase, progress checklist |
 | `decisions-log.md` | Chronological record of decisions and superseded ideas |
 | `open-items.md` | Everything still undecided, with recommendations |
 
