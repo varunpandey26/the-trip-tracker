@@ -31,7 +31,9 @@ Reading order for a new session:
 - Keep explanations plain and short. The owner is comfortable with React Native / JavaScript, not Dart.
 - Only an Android device is available for testing. iOS is built to be supported but is unverified until an iPhone is available.
 
-## Development rules (apply once coding starts)
+## Development rules (coding has started: Phase 0 in progress)
+
+**Expo changes every SDK.** This project is on **Expo SDK 58** (see `app/package.json`). Before writing code that touches an Expo, EAS, or React Native API, read the matching versioned docs (`https://docs.expo.dev/versions/v58.0.0/`, index at `https://docs.expo.dev/llms.txt`) as `app/AGENTS.md` instructs. Install Expo-compatible packages with `npx expo install`, never plain `npm install`, unless the package is not Expo-managed. Verify with `npx tsc --noEmit`, `npx expo lint`, and `npx expo-doctor` from `app/`.
 
 **Stack (fixed):** React Native with Expo (development builds, not Expo Go), TypeScript in strict mode, Firebase on the Blaze plan (Auth, Firestore, Storage, Cloud Functions, FCM). Details in `docs/tech-stack.md`.
 

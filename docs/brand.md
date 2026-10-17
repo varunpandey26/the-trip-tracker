@@ -49,6 +49,8 @@ Secondary text colour used in mockups: `#5B6B7B`.
 
 Custom categories get colours/icons **not already used** by another category.
 
+Light-theme pin colours for Transport and Other were not specified in the first mockups; the app uses `#378ADD` (Transport) and `#888780` (Other), taken from the same blue and grey ramps. Implemented in `app/src/theme/tokens.ts`, which mirrors this file; if the two ever disagree, fix `tokens.ts` to match `brand.md`.
+
 ## Typography
 - **Plus Jakarta Sans** — headings, buttons, big numbers
 - **Inter** — body, labels, lists

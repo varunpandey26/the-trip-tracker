@@ -28,7 +28,7 @@ Things **not yet decided**. Do not invent answers; ask the owner. A recommendati
 ## Design
 16. ~~Dark theme palette~~ — **RESOLVED** (see `brand.md`). Dark versions of the missing screens are being designed together with their light versions.
 17. ~~Undesigned screens~~ — **DESIGNED** in light and dark (see `ui-screens.md`, "Designed in round 2"). **Pending owner review/approval.** Not yet designed: the force-settle confirmation dialog, PDF page 2 (expense list), the per-trip pending-settlements card on the dashboard, and the by-category breakdown on the live dashboard.
-18. **Production icon set** for React Native (mockups used Tabler-style icons).
+18. ~~Production icon set~~ — **RESOLVED:** `@tabler/icons-react-native`.
 19. **Final app icon** artwork and adaptive-icon variants for Android.
 
 ## Technical / setup (deferred by the owner)

@@ -227,7 +227,7 @@ shared/money/        pure money engine used by app AND functions (no dependencie
 ## Progress
 Update this list as phases complete.
 
-- [ ] Phase 0 — Foundations
+- [ ] Phase 0 — Foundations (in progress). **Done so far:** repo layout, npm workspaces, `.gitignore` for secrets, Prettier, `shared/money` shell with Vitest, Expo SDK 58 app with theme tokens (light/dark), shared UI primitives, custom bottom bar with raised Add button, placeholder screens; typecheck, lint, `expo-doctor` and an Android bundle export all pass. **Still to do:** owner's Firebase/Google Cloud/EAS setup (step by step), Firebase CLI, emulator config, first development build installed on the owner's phone.
 - [ ] Phase 1 — Money engine
 - [ ] Phase 2 — Auth, trips, members
 - [ ] Phase 3 — Expenses and live dashboard

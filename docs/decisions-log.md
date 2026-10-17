@@ -121,5 +121,14 @@ Chronological record of what was decided, in the order the discussion happened. 
 91. **Git:** only `main`; **push to GitHub after every 10 to 15 commits** ("mega push"), not after every commit.
 92. **No time estimates.**
 
+## Phase 14 — Phase 0 implementation choices (Oct 2026)
+93. Development started. Repo layout: root **npm workspaces** (`app`, `shared/*`). `functions/` and `firebase/` are added when Phase 4 needs them.
+94. **Expo SDK 58** (React Native 0.88, React 19.3, TypeScript 6) from the default template, stripped to a themed shell. `app/AGENTS.md` (from the template) says Expo APIs changed and to read the versioned Expo docs before using them; follow it.
+95. **Test runner:** Vitest for `shared/*` pure TypeScript packages (supersedes the Jest mention in the plan for the money engine). App tests will use `jest-expo` when app tests begin.
+96. **Icons:** `@tabler/icons-react-native` (matches the mockups). Resolves open item 18.
+97. **Android package / iOS bundle ID:** `com.thetriptracker.app`. URL scheme `thetriptracker`.
+98. **Custom bottom bar** built with `expo-router/ui` (`Tabs`, `TabList`, `TabTrigger`) with the raised orange Add button; routes `/`, `/map`, `/add`, `/balances`, `/activity` are placeholders until their phases.
+99. Theme tokens live in `app/src/theme/tokens.ts` (mirror of `brand.md`); theme preference is System / Light / Dark (not persisted yet).
+
 ## Process rule from the owner
 **Do not implement or create application code until the owner specifically asks.** Discussion and understanding come first.

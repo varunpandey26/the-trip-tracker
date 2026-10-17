@@ -23,7 +23,11 @@
 | Drive backup | Google Drive REST API called directly with the Google Sign-In access token (`drive.file` scope) |
 | Notifications | FCM via `@react-native-firebase/messaging`; `expo-notifications` for display |
 | Money | A custom pure integer-minor-unit module (no floats). See `money-math.md` |
-| Icons | A React Native icon set (the mockups used Tabler-style outline icons) |
+| Icons | `@tabler/icons-react-native` (+ `react-native-svg`), matching the mockups |
+| Fonts | `@expo-google-fonts/plus-jakarta-sans` and `@expo-google-fonts/inter` via `expo-font` |
+| Unit tests | Vitest for `shared/*` packages; `jest-expo` for the app when app tests begin |
+| Monorepo | npm workspaces: `app`, `shared/*` (later `functions`) |
+| SDK versions in use | Expo SDK 58, React Native 0.88, React 19.3, TypeScript 6 (as generated Oct 2026) |
 
 ## Firebase services
 - **Auth:** Google sign-in
