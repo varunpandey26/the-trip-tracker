@@ -1,0 +1,47 @@
+# dependencies
+node_modules/
+
+# builds and caches
+dist/
+build/
+.expo/
+.expo-shared/
+web-build/
+*.tsbuildinfo
+coverage/
+
+# native generated (we use EAS development builds)
+app/android/
+app/ios/
+
+# secrets and local config (never commit)
+.env
+.env.*
+!.env.example
+google-services.json
+GoogleService-Info.plist
+service-account*.json
+*-firebase-adminsdk-*.json
+*.keystore
+*.jks
+*.p8
+*.p12
+*.mobileprovision
+
+# firebase local
+.firebase/
+firebase-debug.log*
+firestore-debug.log
+ui-debug.log
+pubsub-debug.log
+.runtimeconfig.json
+
+# editor / OS
+.vscode/*
+!.vscode/extensions.json
+.idea/
+.DS_Store
+Thumbs.db
+
+# claude local state
+.claude/settings.local.json
