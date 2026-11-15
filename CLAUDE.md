@@ -16,9 +16,9 @@ Reading order for a new session:
 
 ## Current project status
 
-- Phase: **specification and screen designs complete; development plan approved; no application code written yet.**
-- Repo state: docs only. No Firebase / Google Cloud project exists yet. When Phase 0 starts, **guide the owner step by step** through the Firebase and Google Cloud setup; the owner performs the steps.
-- Owner's instruction: **do not write application code, create app files, or scaffold the project until the owner explicitly asks.** The owner will say when to begin Phase 0.
+- Phase: **Phase 0 (Foundations) in progress.** Specification, screen designs, and the development plan are done and approved. The owner asked development to start.
+- Repo state: docs, npm workspaces, `shared/money` shell, and a themed Expo app shell exist. No Firebase / Google Cloud project exists yet. **Guide the owner step by step, one step at a time**, through the Firebase, Google Cloud, and EAS setup; the owner performs the steps.
+- Do not start a later phase before the current one's "Done when" checks pass.
 - The build order, scope, tests, and "done when" checks for every phase are in `docs/development-plan.md`. Follow it phase by phase and tick the Progress list there.
 
 ## Working agreements with the owner
@@ -73,7 +73,8 @@ Reading order for a new session:
 ```
 CLAUDE.md          this file
 docs/              specification (source of truth)
-app/               Expo app            (not created yet)
-functions/         Cloud Functions     (not created yet)
-firebase/          rules, indexes, emulator tests (not created yet)
+app/               Expo app (created, Phase 0)
+shared/money/      pure money engine (shell created, built in Phase 1)
+functions/         Cloud Functions     (not created yet, Phase 4)
+firebase/          rules, indexes, emulator tests (not created yet, Phase 4)
 ```
