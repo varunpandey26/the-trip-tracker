@@ -16,7 +16,7 @@ Reading order for a new session:
 
 ## Current project status
 
-- Phase: **Phase 0 (Foundations) is done (Dec 2026). Next: Phase 1 (money engine)**, which waits on the owner's answers to open items 11 (rounding) and 12 (tie-break). Specification, screen designs, and the development plan are approved.
+- Phase: **Phase 0 (Foundations) and Phase 1 (money engine) are done (Dec 2026). Next: Phase 2 (auth, trips, members)**, which needs the owner's answers to open items 6, 9 and 10 (and 30 before the removal screens). Specification, screen designs, and the development plan are approved.
 - Repo state: docs are updated for Kotlin, and the old Expo shell has been removed (it remains in git history). The Kotlin scaffold exists (Gradle project, theme, JSON file store, navigation shell with placeholder screens); see the Progress list in `docs/development-plan.md`. The Firebase dev project `the-trip-tracker-dev` and its Google Cloud setup exist (see `docs/firebase-and-costing.md`, "What exists"). For any further console setup (production project, test users), **guide the owner step by step, one step at a time**; the owner performs the steps.
 - Do not start a later phase before the current one's "Done when" checks pass.
 - The build order, scope, tests, and "done when" checks for every phase are in `docs/development-plan.md`. Follow it phase by phase and tick the Progress list there.
@@ -31,7 +31,7 @@ Reading order for a new session:
 - Keep explanations plain and short. The owner has built a native Kotlin app before and also knows React Native / JavaScript; not Dart.
 - **Android only.** Test on the owner's Android phone. iOS is out of scope.
 
-## Development rules (coding has started: Phase 0 in progress)
+## Development rules (coding has started)
 
 **Stack (fixed):** native Android, **Kotlin + Jetpack Compose + Material 3**, Hilt, Coroutines/Flow, WorkManager, kotlinx.serialization, Gradle Kotlin DSL with a version catalog. **Firebase** on the Blaze plan (Auth, Firestore, Storage, Cloud Functions in **TypeScript**, FCM). Live trips in Firestore; everything else on the phone in **JSON files** via `JsonFileStore` (no Room/SQLite); Google Drive (`drive.file`) is the permanent copy. Full details, libraries and app structure in `docs/tech-stack.md`; follow its layer rules (`domain` has no Android imports; UI goes through repositories; inject `Clock` and ID generator).
 

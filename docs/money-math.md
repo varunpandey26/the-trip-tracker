@@ -48,8 +48,9 @@ All of this must live in **one pure, dependency-free module with unit tests writ
 
 ## 8. Removal redistribution
 - Choose **"Split between other members"**: for each expense the removed member shared, re-split their portion among the **remaining participants of that same expense** (everyone, if the expense was shared by all).
-- Recompute shares with the same deterministic rounding rule among the remaining participants.
-- Choose **"Already settled, remove!"**: no redistribution; the admin asserts the balance was settled outside the app.
+- Recompute shares with the same deterministic rounding rule among the remaining participants: the **whole expense** is re-split among them (same expense ID, so the same start index), rather than splitting only the removed person's portion.
+- **OPEN (item 30):** if the removed member was the only participant, nobody is left; the code currently keeps that share on them.
+- Choose **"Already settled, remove!"**: no redistribution; the admin asserts the balance was settled outside the app. The app records the removed member's lines from who-pays-whom as force-settled settlements, so balances still add up to zero.
 - If the removed member is **owed** money, the admin picks between "others pay them back through settlements" and "already settled, remove".
 - The removed member's own expenses stay in totals and the log.
 - Anything left to settle after removal is noted in the closed-trip section.

@@ -42,6 +42,7 @@ Things **not yet decided**. Do not invent answers; ask the owner. A recommendati
 27. **Widget contents.** *Proposed:* active trip name, total spent with the budget bar, your balance ("You're owed ₹X" / "You owe ₹X"), and an **Add expense** button; "No active trip" with an Open button otherwise; with several active trips, the one opened last. Confirm or change.
 28. ~~Light-theme tokens missing from `brand.md`~~ — **RESOLVED** Dec 2026: the proposed values were approved and added to `brand.md` ("Other light-theme tokens").
 29. ~~Inter font file~~ — **RESOLVED** Dec 2026: owner approved downloading the official Inter variable font (OFL) into `res/font`.
+30. **Removing the only person on an expense.** With "Split between other members", an expense whose *only* participant is the removed member has nobody left to take it. *Proposed (what the code does now):* that share stays on the removed member, so it shows up in who-pays-whom. Alternative: split it among all remaining members. Needed before Phase 2 removal screens.
 
 ## Process
-- Development has started (Phase 0, restarted for the Kotlin stack in Dec 2026). Follow `development-plan.md`.
+- Development has started (Phase 0, restarted for the Kotlin stack in Dec 2026; Phase 1 done Dec 2026). Follow `development-plan.md`.
