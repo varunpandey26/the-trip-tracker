@@ -23,10 +23,12 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
-import com.thetriptracker.app.ui.components.PrimaryButton
-import com.thetriptracker.app.ui.components.TripBottomSheet
-import com.thetriptracker.app.ui.screens.ActivityScreen
-import com.thetriptracker.app.ui.screens.AddExpensePlaceholder
+import com.thetriptracker.app.domain.model.Categories
+import com.thetriptracker.app.domain.model.TripState
+import com.thetriptracker.app.ui.activity.ActivityScreen
+import com.thetriptracker.app.ui.expense.ExpenseDetailSheet
+import com.thetriptracker.app.ui.expense.ExpenseFormViewModel
+import com.thetriptracker.app.ui.expense.ExpenseSheet
 import com.thetriptracker.app.ui.screens.BalancesScreen
 import com.thetriptracker.app.ui.screens.MapScreen
 import com.thetriptracker.app.ui.session.DriveAccessScreen
@@ -108,8 +110,10 @@ private fun MainNavigation() {
         }
         composable<TripRoute> {
             val trip: TripViewModel = hiltViewModel()
+            val form: ExpenseFormViewModel = hiltViewModel()
             TripShell(
                 trip = trip,
+                form = form,
                 onBack = { nav.popBackStack() },
                 onMembers = { nav.navigate(MembersRoute(trip.tripId)) },
             )
@@ -119,15 +123,20 @@ private fun MainNavigation() {
     }
 }
 
-/** An open trip: its tabs, the bottom bar and the add-expense sheet. */
+/** An open trip: its tabs, the bottom bar, the add/edit expense sheet and the expense details. */
 @Composable
-private fun TripShell(trip: TripViewModel, onBack: () -> Unit, onMembers: () -> Unit) {
-    val tripState by trip.trip.collectAsStateWithLifecycle()
+private fun TripShell(trip: TripViewModel, form: ExpenseFormViewModel, onBack: () -> Unit, onMembers: () -> Unit) {
+    val tripInfo by trip.trip.collectAsStateWithLifecycle()
+    val members by trip.members.collectAsStateWithLifecycle()
+    val expenses by trip.expenses.collectAsStateWithLifecycle()
+    val categories by trip.categories.collectAsStateWithLifecycle()
+    val summary by trip.summary.collectAsStateWithLifecycle()
+    val formState by form.form.collectAsStateWithLifecycle()
     val nav = rememberNavController()
     val entry by nav.currentBackStackEntryAsState()
     val destination = entry?.destination
     val currentTab = Tab.entries.firstOrNull { tab -> destination?.hasRoute(tab.route()::class) == true } ?: Tab.DASHBOARD
-    var adding by rememberSaveable { mutableStateOf(false) }
+    var openExpenseId by rememberSaveable { mutableStateOf<String?>(null) }
 
     Scaffold(
         containerColor = Trip.colors.background,
@@ -142,24 +151,54 @@ private fun TripShell(trip: TripViewModel, onBack: () -> Unit, onMembers: () -> 
                         restoreState = true
                     }
                 },
-                onAdd = { adding = true },
+                onAdd = { form.startNew(members) },
             )
         },
     ) { padding ->
         Box(Modifier.fillMaxSize().background(Trip.colors.background).padding(bottom = padding.calculateBottomPadding())) {
             NavHost(navController = nav, startDestination = DashboardRoute) {
-                composable<DashboardRoute> { TripDashboard(trip = tripState, onBack = onBack, onMembers = onMembers) }
+                composable<DashboardRoute> {
+                    TripDashboard(
+                        trip = tripInfo,
+                        summary = summary,
+                        members = members,
+                        expenses = expenses,
+                        categories = categories,
+                        myUid = trip.myUid,
+                        onBack = onBack,
+                        onMembers = onMembers,
+                        onOpenExpense = { openExpenseId = it.id },
+                    )
+                }
                 composable<MapRoute> { MapScreen() }
                 composable<BalancesRoute> { BalancesScreen() }
-                composable<ActivityRoute> { ActivityScreen() }
+                composable<ActivityRoute> {
+                    val activity by trip.activity.collectAsStateWithLifecycle()
+                    ActivityScreen(activity, members, categories, tripInfo?.currency ?: "INR", trip.myUid)
+                }
             }
         }
     }
 
-    if (adding) {
-        TripBottomSheet(onDismiss = { adding = false }) {
-            AddExpensePlaceholder()
-            PrimaryButton("Close", onClick = { adding = false }, modifier = Modifier)
-        }
+    val t = tripInfo
+    val open = expenses?.firstOrNull { it.id == openExpenseId && !it.deleted }
+    if (t != null && open != null && !formState.open) {
+        ExpenseDetailSheet(
+            expense = open,
+            category = Categories.find(open.categoryId, categories),
+            members = members,
+            myUid = trip.myUid,
+            currency = t.currency,
+            canChange = open.paidBy == trip.myUid && t.state == TripState.ACTIVE,
+            onEdit = { form.startEdit(open, t.currency) },
+            onDelete = {
+                form.delete(open)
+                openExpenseId = null
+            },
+            onDismiss = { openExpenseId = null },
+        )
+    }
+    if (t != null && formState.open) {
+        ExpenseSheet(viewModel = form, trip = t, members = members, categories = categories, myUid = trip.myUid)
     }
 }

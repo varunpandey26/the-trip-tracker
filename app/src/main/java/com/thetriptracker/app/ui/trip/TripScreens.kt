@@ -34,13 +34,20 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewModelScope
 import androidx.navigation.toRoute
 import com.thetriptracker.app.data.auth.AuthRepository
+import com.thetriptracker.app.data.expenses.ExpenseRepository
 import com.thetriptracker.app.data.trips.TripRepository
 import com.thetriptracker.app.data.trips.UserFacingException
+import com.thetriptracker.app.domain.model.AuditEntry
+import com.thetriptracker.app.domain.model.Categories
+import com.thetriptracker.app.domain.model.Category
 import com.thetriptracker.app.domain.model.MemberRole
 import com.thetriptracker.app.domain.model.TripInfo
 import com.thetriptracker.app.domain.model.TripCode
+import com.thetriptracker.app.domain.model.TripExpense
 import com.thetriptracker.app.domain.model.TripMember
 import com.thetriptracker.app.domain.model.TripState
+import com.thetriptracker.app.domain.model.TripSummary
+import com.thetriptracker.app.domain.model.toMoney
 import com.thetriptracker.app.ui.MembersRoute
 import com.thetriptracker.app.ui.TripRoute
 import com.thetriptracker.app.ui.components.EmptyState
@@ -55,59 +62,45 @@ import com.thetriptracker.app.ui.theme.TripIcons
 import com.thetriptracker.app.ui.theme.TripType
 import com.thetriptracker.app.ui.trips.StatePill
 import dagger.hilt.android.lifecycle.HiltViewModel
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import javax.inject.Inject
 
-/** The open trip, shared by the tab screens. */
+/** The open trip, shared by the tab screens. Totals are computed here on the phone (instant, offline too). */
 @HiltViewModel
-class TripViewModel @Inject constructor(savedState: SavedStateHandle, trips: TripRepository) : ViewModel() {
+class TripViewModel @Inject constructor(
+    savedState: SavedStateHandle,
+    trips: TripRepository,
+    expenseRepository: ExpenseRepository,
+    auth: AuthRepository,
+) : ViewModel() {
     val tripId: String = savedState.toRoute<TripRoute>().tripId
-    val trip: StateFlow<TripInfo?> = trips.trip(tripId).stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
-}
+    val myUid: String? = auth.currentUser?.uid
+    private fun <T> Flow<T>.state(initial: T) = stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), initial)
 
-/** Dashboard for Phase 2: the trip header with its code. Totals and expenses arrive in Phase 3. */
-@Composable
-fun TripDashboard(trip: TripInfo?, onBack: () -> Unit, onMembers: () -> Unit) {
-    val context = LocalContext.current
-    ScreenScaffold(
-        title = trip?.name ?: "",
-        onBack = onBack,
-        action = {
-            IconButton(onClick = onMembers) {
-                Icon(TripIcons.Users, contentDescription = "Members", tint = Trip.colors.ink)
-            }
-        },
-    ) {
-        if (trip == null) return@ScreenScaffold
-        val c = Trip.colors
-        TripCard(Modifier.fillMaxWidth(), color = c.totalCard) {
-            Text("Total spent", style = TripType.label, color = c.onTotalCard.copy(alpha = 0.75f))
-            Text(formatMoney(0, trip.currency), style = TripType.amountLarge, color = c.onTotalCard)
-            Spacer(Modifier.height(Space.s))
-            LinearProgressIndicator(
-                progress = { 0f },
-                modifier = Modifier.fillMaxWidth().height(6.dp),
-                color = c.primary,
-                trackColor = c.onTotalCard.copy(alpha = 0.14f),
-                strokeCap = StrokeCap.Round,
-                drawStopIndicator = {},
-            )
-            Spacer(Modifier.height(Space.s))
-            val people = if (trip.memberCount == 1) "1 member" else "${trip.memberCount} members"
-            Text("0% of ${formatMoney(trip.budgetMinor, trip.currency)} · $people", style = TripType.small, color = c.onTotalCard.copy(alpha = 0.75f))
-        }
-        CodeCard(trip, onShare = { shareCode(context, trip) })
-        EmptyState("No expenses yet", "Adding expenses arrives in the next update.")
-    }
+    val trip: StateFlow<TripInfo?> = trips.trip(tripId).state(null)
+    val members: StateFlow<List<TripMember>> = trips.members(tripId).state(emptyList())
+    val expenses: StateFlow<List<TripExpense>?> = expenseRepository.expenses(tripId).state(null)
+    val categories: StateFlow<List<Category>> =
+        expenseRepository.customCategories(tripId).map { Categories.all(it) }.state(Categories.DEFAULTS)
+
+    /** Read only while the Activity screen is open (docs/data-model.md, read-cost rules). */
+    val activity: StateFlow<List<AuditEntry>?> = expenseRepository.auditLog(tripId).state(null)
+
+    val summary: StateFlow<TripSummary?> = combine(trip, members, expenses) { t, m, e ->
+        if (t == null) null else TripSummary.of(t.budgetMinor, m.map { it.toMoney() }, e.orEmpty())
+    }.state(null)
 }
 
 @Composable
-private fun CodeCard(trip: TripInfo, onShare: () -> Unit) {
+internal fun CodeCard(trip: TripInfo, onShare: () -> Unit) {
     val c = Trip.colors
     TripCard(Modifier.fillMaxWidth()) {
         Row(verticalAlignment = Alignment.CenterVertically) {
@@ -128,7 +121,7 @@ private fun CodeCard(trip: TripInfo, onShare: () -> Unit) {
     }
 }
 
-private fun shareCode(context: Context, trip: TripInfo) {
+internal fun shareCode(context: Context, trip: TripInfo) {
     val text = "Join \"${trip.name}\" on The Trip Tracker with the code ${TripCode.format(trip.code)}."
     val send = Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, text)
     context.startActivity(Intent.createChooser(send, "Share the trip code"))

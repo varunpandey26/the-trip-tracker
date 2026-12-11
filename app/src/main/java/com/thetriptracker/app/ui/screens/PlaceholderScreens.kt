@@ -69,19 +69,3 @@ fun MapScreen() = ScreenScaffold(title = "Trip map") {
 fun BalancesScreen() = ScreenScaffold(title = "Balances") {
     EmptyState("You're all square", "Nobody owes anybody.")
 }
-
-@Composable
-fun ActivityScreen() = ScreenScaffold(title = "Activity") {
-    EmptyState("Nothing here yet", "Every expense, edit and settlement shows up here.")
-}
-
-@Composable
-fun AddExpensePlaceholder() {
-    Text("Add expense", style = TripType.screenTitle, color = Trip.colors.ink)
-    Text("Adding expenses arrives in Phase 3.", style = TripType.body, color = Trip.colors.secondary)
-    Row(horizontalArrangement = Arrangement.spacedBy(Space.s), verticalAlignment = Alignment.CenterVertically) {
-        Icon(TripIcons.CloudOff, contentDescription = null, tint = Trip.colors.pending, modifier = Modifier.size(18.dp))
-        Spacer(Modifier.width(2.dp))
-        Text("Works offline too.", style = TripType.small, color = Trip.colors.muted)
-    }
-}
