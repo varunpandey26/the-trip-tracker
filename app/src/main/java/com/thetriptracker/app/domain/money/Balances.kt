@@ -54,7 +54,7 @@ object Balances {
     /**
      * Who shares the expense now. A member removed with "split between others" drops out, so the
      * whole expense is re-split among its remaining participants with the same rounding rule.
-     * PROPOSED (not yet confirmed by the owner): if nobody would be left, the share stays where it was.
+     * If nobody would be left, the share stays on the removed member (owner decision, open item 30).
      */
     private fun effectiveParticipants(expense: Expense, member: (String) -> Member): List<Member> {
         val all = expense.participants.map(member)

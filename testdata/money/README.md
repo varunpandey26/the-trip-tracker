@@ -18,7 +18,7 @@ Member, expense and settlement IDs are strings.
 Rules the cases pin down that the docs leave implicit:
 - **Removal, split between others:** the whole expense is re-split among its remaining
   participants with the same rounding rule (not just the removed person's portion).
-  PROPOSED, needs the owner's OK: if the removed person was the *only* participant, nobody is
+  Decided (open item 30): if the removed person was the *only* participant, nobody is
   left to take it, so it stays on them.
 - **Settled outside the app:** the app records the removed person's lines from the
   who-pays-whom list as `force_settled` settlements; `settle-outside.json` gives those lines.

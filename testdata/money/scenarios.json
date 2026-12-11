@@ -601,7 +601,7 @@
       }
     },
     {
-      "name": "PROPOSED: an expense shared only by the removed member keeps its share on them",
+      "name": "an expense shared only by the removed member keeps its share on them",
       "members": [
         {
           "uid": "a",

@@ -163,6 +163,7 @@ The owner built another app ("thenummus") in native Kotlin, found it smooth and 
 121. **Light-only tokens (open item 28)** approved: hairline `#E4DDCF`, card border `#EDE7DA`, muted `#7A8896`, track navy at 14%, text on teal `#06222A` in both themes. Added to `brand.md`.
 122. **Inter (open item 29):** the official Inter v4.1 variable font (`rsms/inter`, OFL) is bundled; body text no longer falls back to the phone's font.
 123. **Money engine details** (Phase 1, following the docs): removal "split between others" re-splits the whole expense among its remaining participants; "already settled" is recorded as force-settled settlement lines; a waiting "I've paid" claim blocks closing even at zero balances; the budget group percentage counts removed members' payments, the share and personal percentages count current members only; all percentages round down; due alerts list every reached threshold not yet fired.
+124. **Removing the only person on an expense (open item 30):** the share stays on the removed member (it is not spread over the whole trip) and appears in who-pays-whom.
 
 ## Process rule from the owner
 **Do not implement or create application code until the owner specifically asks.** Discussion and understanding come first. (The owner asked development to start in Oct 2026. Large steps, such as removing the Expo code, still wait for an explicit yes.)
