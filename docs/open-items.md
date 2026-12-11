@@ -32,7 +32,7 @@ Things **not yet decided**. Do not invent answers; ask the owner. A recommendati
 19. **Final app icon** artwork and adaptive-icon variants for Android.
 
 ## Technical / setup (deferred by the owner)
-20. Firebase project(s) (dev and production), Google Cloud project, OAuth consent screen with test users, Android and Web OAuth clients, Google Maps API key, release signing key.
+20. ~~Dev Firebase / Google Cloud setup~~ — **DONE** Dec 2026 (see `firebase-and-costing.md`, "What exists"). Still to do later: the **production** project (before Phase 9), friends as OAuth test users, and the release signing key.
 21. Exact **security rules** and **Cloud Functions** (list in `data-model.md`), with emulator tests.
 22. ~~Final navigation structure and folder layout~~ — **RESOLVED:** see `tech-stack.md` (app structure and repo layout).
 23. **Privacy policy** covering location, Drive access, and receipts (needed even for friends use if distributing widely).

@@ -16,8 +16,8 @@ Reading order for a new session:
 
 ## Current project status
 
-- Phase: **Phase 0 (Foundations), restarted in Dec 2026 for the native Kotlin stack.** Specification, screen designs, and the development plan are done and approved. The owner asked development to start.
-- Repo state: docs are updated for Kotlin, and the old Expo shell has been removed (it remains in git history). The Kotlin scaffold exists (Gradle project, theme, JSON file store, navigation shell with placeholder screens); see the Progress list in `docs/development-plan.md`. No Firebase or Google Cloud project exists yet. **Guide the owner step by step, one step at a time**, through the Firebase and Google Cloud setup; the owner performs the steps.
+- Phase: **Phase 0 (Foundations) is done (Dec 2026). Next: Phase 1 (money engine)**, which waits on the owner's answers to open items 11 (rounding) and 12 (tie-break). Specification, screen designs, and the development plan are approved.
+- Repo state: docs are updated for Kotlin, and the old Expo shell has been removed (it remains in git history). The Kotlin scaffold exists (Gradle project, theme, JSON file store, navigation shell with placeholder screens); see the Progress list in `docs/development-plan.md`. The Firebase dev project `the-trip-tracker-dev` and its Google Cloud setup exist (see `docs/firebase-and-costing.md`, "What exists"). For any further console setup (production project, test users), **guide the owner step by step, one step at a time**; the owner performs the steps.
 - Do not start a later phase before the current one's "Done when" checks pass.
 - The build order, scope, tests, and "done when" checks for every phase are in `docs/development-plan.md`. Follow it phase by phase and tick the Progress list there.
 

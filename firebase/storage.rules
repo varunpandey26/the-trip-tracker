@@ -1,0 +1,10 @@
+rules_version = '2';
+
+// Locked: receipt photo rules are written in Phase 4 and finished in Phase 7.
+service firebase.storage {
+  match /b/{bucket}/o {
+    match /{allPaths=**} {
+      allow read, write: if false;
+    }
+  }
+}

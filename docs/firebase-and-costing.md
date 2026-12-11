@@ -9,6 +9,20 @@ Use the **Blaze (pay-as-you-go) plan**. It requires a billing card but keeps the
 - **Cloud Storage** also appears to be Blaze-only now (the pricing table marks it not applicable on Spark; a third-party guide says this changed on 3 Feb 2026). Confirm in the console.
 - Functions deployments use Artifact Registry and Cloud Build, which may bill a few cents per month if free allowances are passed.
 
+## What exists (dev project, set up Dec 2026)
+| Item | Value |
+|---|---|
+| Project | `the-trip-tracker-dev` (Google Analytics off) |
+| Plan | Blaze, **$5 budget** with 50/90/100% email alerts (alerts only email; they do not stop spending) |
+| Firestore | `(default)` database, Standard edition, **`asia-south1` (Mumbai)**, chosen for faster live updates in India; location cannot change |
+| Storage | Bucket `the-trip-tracker-dev.firebasestorage.app` in **`us-central1`** (needed for the free 5 GB) |
+| Rules | Firestore and Storage start locked (deny all); real rules come in Phases 2 and 4 |
+| Auth | Google sign-in only |
+| Android app | `com.thetriptracker.app` with the debug key's SHA-1 and SHA-256 |
+| Google Cloud | Drive API on; OAuth consent screen External, **Testing**, owner added as test user, scope `drive.file` (non-sensitive); Maps SDK for Android on with a key restricted to the app and to Maps; the extra unrestricted Maps key Google made was deleted |
+
+The **production** project is created before Phase 9 the same way.
+
 ## Services used and free quotas
 | Service | Used for | Free quota |
 |---|---|---|

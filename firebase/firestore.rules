@@ -1,0 +1,11 @@
+rules_version = '2';
+
+// Locked: nobody can read or write until the real rules are written in Phase 2 (temporary dev rules)
+// and Phase 4 (full rules with emulator tests). See docs/data-model.md, "Security rules intent".
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

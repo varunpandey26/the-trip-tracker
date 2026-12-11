@@ -119,8 +119,9 @@ testdata/money/      shared money test cases (Kotlin and TypeScript)
 ```
 
 ## Build, signing and release
-- `local.properties` (never committed) holds the Google **Web** OAuth client ID (needed by Credential Manager), the Maps API key, and the release signing details.
-- `google-services.json` is never committed; each developer machine downloads it from the Firebase console.
+- `local.properties` (never committed) holds `google.webClientId` (the **Web** OAuth client ID Credential Manager needs; it is also in `google-services.json` as the `client_type: 3` client), `maps.apiKey`, and the release signing details.
+- `google-services.json` is never committed; each developer machine downloads it from **Firebase → Project settings → Your apps** (download it again after adding fingerprints, so it contains the OAuth clients) into `app/`.
+- Firebase CLI config is committed: `.firebaserc` (project alias `dev` = `the-trip-tracker-dev`) and `firebase.json` (rules paths and emulator ports: Auth 9099, Firestore 8080, Storage 9199, Functions 5001, UI 4000). Start the emulators with `firebase emulators:start --only auth,firestore,storage` (Functions joins once `functions/` exists in Phase 4). On Windows PowerShell, call `npm.cmd` / `firebase.cmd` if script running is blocked.
 - The **release key** lives outside the repo and is **backed up**: without it no update can install over existing installs.
 - Release builds use R8 (`isMinifyEnabled`, `isShrinkResources`); always test the release APK on the phone.
 - Releasing: raise `versionCode` and `versionName`, run tests, `gradlew assembleRelease`, publish a GitHub release tagged `vX.Y.Z` with short notes and the APK attached.
@@ -138,3 +139,4 @@ Not yet created: Firebase dev and production projects, Google Cloud OAuth consen
 - Cloud Functions and Storage need Blaze (verify Storage in the console).
 - Verify OAuth Testing-mode behaviour (token lifetime with the Drive scope) before relying on background backups.
 - Friends must allow "install unknown apps" once to install the APK and its updates.
+- The Firebase CLI warns it will need **Java 25+** from firebase-tools 16 (this PC has Java 21). Install a newer JDK before upgrading the CLI to version 16.

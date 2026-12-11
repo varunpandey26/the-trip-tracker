@@ -1,0 +1,6 @@
+{
+  "projects": {
+    "default": "the-trip-tracker-dev",
+    "dev": "the-trip-tracker-dev"
+  }
+}

@@ -151,5 +151,11 @@ The owner built another app ("thenummus") in native Kotlin, found it smooth and 
 113. Placeholder app icon drawn from the brand logo (sand pin, teal circle, orange half, navy dot) with a monochrome version for themed icons. Final artwork is still open item 19.
 114. Theme choice (System / Light / Dark) is saved per phone in `device.json` and also applied to the system night mode on Android 12+, so the launch screen matches.
 
+## Phase 17 — Firebase dev setup (Dec 2026)
+115. Dev project **`the-trip-tracker-dev`**, Google Analytics **off**, **Blaze** with a **$5 budget alert**.
+116. **Firestore in `asia-south1` (Mumbai)** for faster live updates in India (permanent). **Storage in `us-central1`** for the free 5 GB. Both start locked (deny all).
+117. OAuth consent screen **External, Testing**, scope **`drive.file`** only; Drive API and Maps SDK for Android enabled; Maps key restricted to `com.thetriptracker.app` + debug SHA-1 and to the Maps SDK only.
+118. Firebase CLI config (`.firebaserc`, `firebase.json`, `firebase/` rules and indexes) is committed; `google-services.json` and `local.properties` are not.
+
 ## Process rule from the owner
 **Do not implement or create application code until the owner specifically asks.** Discussion and understanding come first. (The owner asked development to start in Oct 2026. Large steps, such as removing the Expo code, still wait for an explicit yes.)
