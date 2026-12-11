@@ -52,7 +52,7 @@ Chronological record of what was decided, in the order the discussion happened. 
 37. App name **The Trip Tracker**. Brand identity (teal/navy/orange/sand, pin logo with split circle) and six core screens approved ("everything is fine for now").
 
 ## Phase 7 — Data model and lifecycle details
-38. Display name = Google name with optional per-trip nickname.
+38. Display name = Google name with optional per-trip nickname. → **superseded by 127** (one nickname for all trips).
 39. Removed member who tries to rejoin is **blocked until re-approved**.
 40. **Members cannot leave on their own.**
 41. **Admin transfer** allowed; no acceptance needed; confirmation pop-up with OK faded for **3 seconds**; previous admin loses creator/admin rights.
@@ -164,6 +164,9 @@ The owner built another app ("thenummus") in native Kotlin, found it smooth and 
 122. **Inter (open item 29):** the official Inter v4.1 variable font (`rsms/inter`, OFL) is bundled; body text no longer falls back to the phone's font.
 123. **Money engine details** (Phase 1, following the docs): removal "split between others" re-splits the whole expense among its remaining participants; "already settled" is recorded as force-settled settlement lines; a waiting "I've paid" claim blocks closing even at zero balances; the budget group percentage counts removed members' payments, the share and personal percentages count current members only; all percentages round down; due alerts list every reached threshold not yet fired.
 124. **Removing the only person on an expense (open item 30):** the share stays on the removed member (it is not spread over the whole trip) and appears in who-pays-whom.
+125. **Trip code shown as `XXX-XXX`** (open item 9). Supersedes the earlier `xx-xx-xx` format.
+126. **Trip code design** (open item 10): alphabet `ABCDEFGHJKMNPQRSTUVWXYZ23456789`, case-insensitive; server picks a unique random code; at most 10 failed join attempts per hour per account; the code works while the trip is active; the admin can turn joining on/off (logged).
+127. **Nickname** (open item 6): the main name is always the Google account name from sign-in. Each person has **one optional nickname for all trips**, edited any time in Settings → Profile; changes are logged in their trips. (Supersedes the per-trip nickname in 38.)
 
 ## Process rule from the owner
 **Do not implement or create application code until the owner specifically asks.** Discussion and understanding come first. (The owner asked development to start in Oct 2026. Large steps, such as removing the Expo code, still wait for an explicit yes.)

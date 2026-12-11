@@ -19,12 +19,12 @@ Transitions:
 - Fields: **trip name** and **estimated budget** only. No end date, no photo.
 - **Currency** comes from the **creator's region** and cannot be edited. All members use that one currency; there is no conversion.
 - **Start date** is set automatically.
-- The app generates the **6-character alphanumeric trip code** shown as `xx-xx-xx`. (Alphabet, collision handling, brute-force protection, and expiry are **OPEN**.)
+- The app generates the **6-character alphanumeric trip code** shown as **`XXX-XXX`**. Alphabet, collisions, guessing limits and expiry: see `data-model.md`, "Trip code".
 - The creator becomes the **admin**.
 
 ## Joining
 - Anyone with the code can join **at any time, including mid-trip**.
-- Member display name = **Google name**, with an **optional per-trip nickname**.
+- Member display name = **Google name** (from the account at sign-in; not editable in the app), with an **optional nickname**. The nickname is **one per person for all trips**, set and changed any time in **Settings → Profile**; each change is logged in the trips the person is in.
 - A **late joiner** is **not charged** for expenses logged before they joined and **cannot be added** to those older expenses. Only expenses created after joining can include them. Their budget share counts from when they join (budget share recalculates live, see `budget-and-alerts.md`).
 - A **removed member who tries to rejoin with the code is blocked** until the admin re-approves them.
 - **Members cannot leave on their own.** Only the admin can remove a member.
@@ -37,6 +37,7 @@ Transitions:
   - transfer admin
   - **force-settle** a debt (see `settlements.md`)
   - re-approve a previously removed member
+  - turn **joining on/off** for the trip code (logged)
 - **Member:** adds/edits/deletes **only their own** expenses, uses settlement buttons, reads everything.
 
 ### Admin transfer

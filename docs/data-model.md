@@ -10,9 +10,9 @@ Real-time listeners, built-in offline persistence with automatic queueing of off
 
 ## Collections
 ```
-users/{uid}                          profile, display name, nickname defaults, fcm tokens, device info
+users/{uid}                          profile, Google display name, nickname (one for all trips), fcm tokens, device info
 trips/{tripId}                       metadata (see below)
-trips/{tripId}/members/{uid}         membership, role, joinedAt, removedAt, nickname, locationOff flag, backedUpAt
+trips/{tripId}/members/{uid}         membership, role, joinedAt, removedAt, nickname (copy of the profile nickname, updated when it changes, so trip screens need no extra reads), locationOff flag, backedUpAt
 trips/{tripId}/expenses/{expenseId}  expense documents (owner = paidBy)
 trips/{tripId}/settlements/{id}      "I've paid" claims and confirmations
 trips/{tripId}/categories/{id}       custom categories (defaults are built into the app)
@@ -63,7 +63,11 @@ tripCodes/{code}                     lookup from code to tripId (for joining)
 - Keep per-trip running totals in the summary document.
 
 ## Trip code
-6-character alphanumeric, displayed as `xx-xx-xx`. Alphabet (avoid confusing O/0, I/1), collision handling, brute-force protection, and expiry/disable are **OPEN**.
+6 characters, displayed as **`XXX-XXX`** (decided Dec 2026, open items 9 and 10).
+- **Characters:** capital letters and digits without look-alikes (no O, 0, I, 1, L): `ABCDEFGHJKMNPQRSTUVWXYZ23456789` (31 characters, about 887 million codes). Typing is case-insensitive and the dash is optional.
+- **Collisions:** the server picks a random code when the trip is created and checks `tripCodes/{code}` in a transaction; if taken, it picks another.
+- **Guessing:** joining goes through the server, which allows at most **10 failed code attempts per hour per account**.
+- **Expiry:** the code works while the trip is **active**. The admin has a **Joining on/off** switch to stop new joins (and turn them back on); the change is logged. Joining during closing is open item 1.
 
 ## Local storage
 Firestore's offline persistence (on by default in the Android SDK) is the local cache for **live** trips. Everything else on the phone is stored as **JSON files** with the `JsonFileStore` design (schema version, crash-safe writes; see `tech-stack.md`):

@@ -12,7 +12,7 @@
 
 ## Core flow (as the owner described it)
 1. Five people open the app. They sign in with Google (mandatory, including Google Drive permission).
-2. One person **creates a trip** (name + estimated budget). The app shows a **6-character alphanumeric code** (format `xx-xx-xx`).
+2. One person **creates a trip** (name + estimated budget). The app shows a **6-character alphanumeric code** (shown as `XXX-XXX`).
 3. The other four open the app, tap **Join a trip**, and enter the code. They are now members. People can also join **mid-trip**.
 4. Everyone sees the **same live active-trip dashboard**: total spent, what it was spent on (categories), who paid what, where, and live balances (who owes whom and how much). It updates for everyone in real time.
 5. When person "C" pays for petrol, C opens the app and adds an expense: amount, category, note, optional receipt photo, who it is split among. The app records the **location** automatically. Everyone's dashboard updates instantly.

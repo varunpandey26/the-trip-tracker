@@ -41,7 +41,7 @@ This folder is the complete specification of **The Trip Tracker**, captured from
 - **Admin:** holds all creator rights (remove members, end/close trip, edit budget, transfer admin, force-settle). Exactly one admin at a time; transferring admin removes the previous admin's extra rights.
 - **Member:** anyone currently in the trip, including the admin.
 - **Removed member:** someone the admin removed. Keeps a snapshot copy up to the moment of removal.
-- **Trip code:** 6-character alphanumeric join code, displayed as three pairs (`xx-xx-xx`, owner's format).
+- **Trip code:** 6-character alphanumeric join code, displayed as `XXX-XXX`.
 - **Fair share:** the sum of a person's portion of every expense they were included in.
 - **Paid:** the sum of expenses that person paid.
 - **Net balance:** Paid − Fair share + confirmed settlements sent − confirmed settlements received. Positive = owed money, negative = owes money.

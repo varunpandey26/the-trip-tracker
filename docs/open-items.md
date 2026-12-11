@@ -8,13 +8,13 @@ Things **not yet decided**. Do not invent answers; ask the owner. A recommendati
 3. **Early deletion.** If every member has already backed up, may the Firebase room be deleted before the 7 days end? *Recommendation:* yes, once all active members confirm backup, but still keep the room at least a short grace period; otherwise wait the full 7 days.
 4. **Force-settle confirmation prompt.** Proposed to reuse the 3-second faded OK pattern. Confirm.
 5. **Edit/delete after a settlement line was already confirmed.** Behaviour is defined (recompute), but check whether the UI should warn the editor and notify the affected people. *Recommendation:* warn and notify.
-6. **Nickname editing.** Can a member change their nickname mid-trip? *Recommendation:* yes, shown in the log.
+6. ~~Nickname editing~~ — **RESOLVED** Dec 2026: one nickname per person for all trips, edited any time in Settings → Profile and logged; the main name is always the Google name.
 7. ~~Budget percentage colour above 100%~~ — **RESOLVED:** neutral colour; red only for "you owe" (see `brand.md`).
 8. **Is a map image wanted in the PDF?** Assumed **no**.
 
 ## Trip code
-9. **Display format.** Owner wrote `xx-xx-xx` (three pairs); mockups used `XXX-XXX`. Final format to confirm.
-10. **Code design.** Alphabet (avoid O/0, I/1), collision handling, brute-force protection (rate limiting), and whether the code expires or can be turned off by the admin after everyone joins.
+9. ~~Display format~~ — **RESOLVED** Dec 2026: `XXX-XXX`.
+10. ~~Code design~~ — **RESOLVED** Dec 2026: 31-character alphabet without look-alikes, server-checked uniqueness, 10 failed tries per hour per account, works while active, admin Joining on/off switch (see `data-model.md`, "Trip code").
 
 ## Money math
 11. ~~Exact rounding algorithm~~ — **RESOLVED** Dec 2026: join order, FNV-1a 32-bit hash of the expense ID picks the start (see `money-math.md` §2).
