@@ -57,10 +57,10 @@ fun CategoryChip(category: Category, selected: Boolean, onClick: () -> Unit) {
 
 /**
  * A "split among" chip (brand.md): selected = teal fill with dark text; unselected = hairline fill,
- * muted text, struck through.
+ * muted text, struck through. Filters use it with [strikeWhenOff] = false.
  */
 @Composable
-fun PersonChip(name: String, selected: Boolean, enabled: Boolean = true, onClick: () -> Unit) {
+fun PersonChip(name: String, selected: Boolean, enabled: Boolean = true, strikeWhenOff: Boolean = true, onClick: () -> Unit) {
     val c = Trip.colors
     ChipBase(
         text = name,
@@ -70,7 +70,7 @@ fun PersonChip(name: String, selected: Boolean, enabled: Boolean = true, onClick
         iconTint = Color.Unspecified,
         border = if (selected) c.primary else c.hairline,
         selected = selected,
-        strike = !selected,
+        strike = strikeWhenOff && !selected,
         onClick = if (enabled) onClick else ({}),
     )
 }

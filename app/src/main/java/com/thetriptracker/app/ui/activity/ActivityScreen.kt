@@ -77,7 +77,7 @@ fun ActivityScreen(
     val c = Trip.colors
     ScreenScaffold(title = "Activity") {
         FlowRow(horizontalArrangement = Arrangement.spacedBy(Space.s), verticalArrangement = Arrangement.spacedBy(Space.s)) {
-            Filter.entries.forEach { f -> PersonChip(f.label, selected = f == filter, onClick = { filter = f }) }
+            Filter.entries.forEach { f -> PersonChip(f.label, selected = f == filter, strikeWhenOff = false, onClick = { filter = f }) }
         }
         if (entries == null) return@ScreenScaffold
         val shown = entries.filter { filter == Filter.ALL || it.filter() == filter }
