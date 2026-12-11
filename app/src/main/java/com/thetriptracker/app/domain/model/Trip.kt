@@ -62,3 +62,9 @@ object TripCode {
         return if (raw.length > 3) "${raw.take(3)}-${raw.drop(3)}" else raw
     }
 }
+
+/**
+ * The member as the money engine sees them. Removal details (time and mode) arrive with member
+ * removal in Phase 4; until then nobody can be removed, so there is none to pass on.
+ */
+fun TripMember.toMoney() = com.thetriptracker.app.domain.money.Member(uid = uid, joinedAt = joinedAt ?: 0L)

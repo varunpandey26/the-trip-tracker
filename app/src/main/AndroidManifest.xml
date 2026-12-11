@@ -1,7 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
 
-    <!-- Permissions are added in the phase that needs them (internet, location, notifications, …). -->
+    <!-- Permissions are added in the phase that needs them. Internet comes from the Firebase libraries. -->
+
+    <!-- Location of each expense, taken only when an expense is added (docs/location.md). -->
+    <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
+    <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
 
     <application
         android:name=".TripTrackerApplication"

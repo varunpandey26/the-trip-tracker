@@ -10,15 +10,12 @@ import androidx.compose.ui.graphics.Color
 @Immutable
 data class CategoryColors(val chip: Color, val chipText: Color, val pin: Color)
 
+/** Category colours by colour key: the six defaults and the six custom-category colours (brand.md). */
 @Immutable
-data class CategoryPalette(
-    val fuel: CategoryColors,
-    val food: CategoryColors,
-    val stay: CategoryColors,
-    val fun_: CategoryColors,
-    val transport: CategoryColors,
-    val other: CategoryColors,
-)
+class CategoryPalette(private val byKey: Map<String, CategoryColors>) {
+    /** Unknown keys fall back to Other. */
+    operator fun get(colorKey: String): CategoryColors = byKey[colorKey] ?: byKey.getValue("other")
+}
 
 @Immutable
 data class TripColors(
@@ -82,12 +79,20 @@ val LightTripColors = TripColors(
     pending = Color(0xFF8A97A5),
     progressTrack = Color(0x2412263A), // navy at 14%
     categories = CategoryPalette(
-        fuel = CategoryColors(Color(0xFFFDEBC8), Color(0xFF7A4A06), Color(0xFFBA7517)),
-        food = CategoryColors(Color(0xFFFFE0D6), Color(0xFF8A2F12), Color(0xFFD85A30)),
-        stay = CategoryColors(Color(0xFFE4E1FB), Color(0xFF3C3489), Color(0xFF534AB7)),
-        fun_ = CategoryColors(Color(0xFFFBE0EC), Color(0xFF72243E), Color(0xFFD4537E)),
-        transport = CategoryColors(Color(0xFFDCEBFA), Color(0xFF0C447C), Color(0xFF378ADD)),
-        other = CategoryColors(Color(0xFFE8E6DF), Color(0xFF444441), Color(0xFF888780)),
+        mapOf(
+            "fuel" to CategoryColors(Color(0xFFFDEBC8), Color(0xFF7A4A06), Color(0xFFBA7517)),
+            "food" to CategoryColors(Color(0xFFFFE0D6), Color(0xFF8A2F12), Color(0xFFD85A30)),
+            "stay" to CategoryColors(Color(0xFFE4E1FB), Color(0xFF3C3489), Color(0xFF534AB7)),
+            "fun" to CategoryColors(Color(0xFFFBE0EC), Color(0xFF72243E), Color(0xFFD4537E)),
+            "transport" to CategoryColors(Color(0xFFDCEBFA), Color(0xFF0C447C), Color(0xFF378ADD)),
+            "other" to CategoryColors(Color(0xFFE8E6DF), Color(0xFF444441), Color(0xFF888780)),
+            "green" to CategoryColors(Color(0xFFDDF1E4), Color(0xFF1E5E37), Color(0xFF2E9B5A)),
+            "brown" to CategoryColors(Color(0xFFEFE3D6), Color(0xFF5C3D1E), Color(0xFF8C6239)),
+            "cyan" to CategoryColors(Color(0xFFD6F0F5), Color(0xFF0F5866), Color(0xFF1D93A8)),
+            "lime" to CategoryColors(Color(0xFFEEF4CF), Color(0xFF4D5A0F), Color(0xFF8A9B1E)),
+            "violet" to CategoryColors(Color(0xFFF3DDF7), Color(0xFF5F2468), Color(0xFF9C3FAE)),
+            "slate" to CategoryColors(Color(0xFFE1E6EE), Color(0xFF2E3D52), Color(0xFF5B6F8C)),
+        ),
     ),
 )
 
@@ -113,11 +118,19 @@ val DarkTripColors = TripColors(
     pending = Color(0xFF9AA8B6),
     progressTrack = Color(0x24FFFFFF),
     categories = CategoryPalette(
-        fuel = CategoryColors(Color(0xFF3A2C10), Color(0xFFFAC775), Color(0xFFEF9F27)),
-        food = CategoryColors(Color(0xFF3D2018), Color(0xFFF5C4B3), Color(0xFFF0724A)),
-        stay = CategoryColors(Color(0xFF29254F), Color(0xFFCECBF6), Color(0xFF8E86E8)),
-        fun_ = CategoryColors(Color(0xFF3F1D2E), Color(0xFFF4C0D1), Color(0xFFE86B96)),
-        transport = CategoryColors(Color(0xFF14304D), Color(0xFFB5D4F4), Color(0xFF4D9BE8)),
-        other = CategoryColors(Color(0xFF2B3036), Color(0xFFD3D1C7), Color(0xFF9AA0A6)),
+        mapOf(
+            "fuel" to CategoryColors(Color(0xFF3A2C10), Color(0xFFFAC775), Color(0xFFEF9F27)),
+            "food" to CategoryColors(Color(0xFF3D2018), Color(0xFFF5C4B3), Color(0xFFF0724A)),
+            "stay" to CategoryColors(Color(0xFF29254F), Color(0xFFCECBF6), Color(0xFF8E86E8)),
+            "fun" to CategoryColors(Color(0xFF3F1D2E), Color(0xFFF4C0D1), Color(0xFFE86B96)),
+            "transport" to CategoryColors(Color(0xFF14304D), Color(0xFFB5D4F4), Color(0xFF4D9BE8)),
+            "other" to CategoryColors(Color(0xFF2B3036), Color(0xFFD3D1C7), Color(0xFF9AA0A6)),
+            "green" to CategoryColors(Color(0xFF163626), Color(0xFFB4E5C6), Color(0xFF4CC27E)),
+            "brown" to CategoryColors(Color(0xFF33261A), Color(0xFFE3CDB5), Color(0xFFB98A5E)),
+            "cyan" to CategoryColors(Color(0xFF123540), Color(0xFFADE3EE), Color(0xFF3FB6CC)),
+            "lime" to CategoryColors(Color(0xFF2E3312), Color(0xFFDCE7A3), Color(0xFFB3C53A)),
+            "violet" to CategoryColors(Color(0xFF33193A), Color(0xFFE6C2EE), Color(0xFFC06FD2)),
+            "slate" to CategoryColors(Color(0xFF222C3A), Color(0xFFC9D3E2), Color(0xFF8FA3BF)),
+        ),
     ),
 )

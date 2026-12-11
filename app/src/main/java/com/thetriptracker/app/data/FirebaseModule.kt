@@ -7,12 +7,15 @@ import com.google.firebase.functions.FirebaseFunctions
 import com.thetriptracker.app.BuildConfig
 import com.thetriptracker.app.data.auth.AuthRepository
 import com.thetriptracker.app.data.auth.GoogleAuth
+import com.thetriptracker.app.data.expenses.ExpenseRepository
+import com.thetriptracker.app.data.location.LocationCapture
 import com.thetriptracker.app.data.trips.TripRepository
 import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn
 import dagger.hilt.android.qualifiers.ApplicationContext
 import dagger.hilt.components.SingletonComponent
+import java.time.Clock
 import javax.inject.Singleton
 
 @Module
@@ -45,4 +48,12 @@ object FirebaseModule {
     @Provides
     @Singleton
     fun tripRepository(db: FirebaseFirestore, functions: FirebaseFunctions) = TripRepository(db, functions)
+
+    @Provides
+    @Singleton
+    fun expenseRepository(db: FirebaseFirestore, clock: Clock) = ExpenseRepository(db, clock)
+
+    @Provides
+    @Singleton
+    fun locationCapture(@ApplicationContext context: Context) = LocationCapture(context)
 }

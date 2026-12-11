@@ -28,8 +28,9 @@ class UserFacingException(message: String, cause: Throwable? = null) : Exception
 data class CreatedTrip(val tripId: String, val code: String)
 
 /**
- * Live trips in Firestore (docs/data-model.md). Phones only read; every change goes through the
- * callable Cloud Functions in functions/src/index.ts, which do the real checks.
+ * Live trips in Firestore (docs/data-model.md). Phones only read trips and members; every change goes
+ * through the callable Cloud Functions in functions/src/index.ts, which do the real checks.
+ * Expenses are written by the phone itself (see ExpenseRepository).
  */
 class TripRepository(
     private val db: FirebaseFirestore,
@@ -91,6 +92,10 @@ class TripRepository(
     suspend fun setNickname(nickname: String) {
         call("setNickname", mapOf("nickname" to nickname))
     }
+
+    /** Adds a custom category (needs a connection: the server checks the name, colour and icon are free). */
+    suspend fun addCategory(tripId: String, name: String, colorKey: String, iconKey: String): String =
+        call("addCategory", mapOf("tripId" to tripId, "name" to name, "colorKey" to colorKey, "iconKey" to iconKey))["categoryId"] as String
 
     private suspend fun call(name: String, data: Map<String, Any>): Map<*, *> = try {
         functions.getHttpsCallable(name).call(data).await().getData() as? Map<*, *> ?: emptyMap<String, Any>()
