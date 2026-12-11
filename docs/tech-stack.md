@@ -42,7 +42,7 @@ Start from the thenummus version catalog (newer stable versions are fine; keep t
 | State per screen | Lifecycle ViewModel + `collectAsStateWithLifecycle` |
 | Dependency injection | Hilt (with KSP) |
 | Async | Kotlin Coroutines + Flow (`kotlinx-coroutines-play-services` to await Firebase tasks) |
-| Firebase | Firebase Android BoM: `firebase-auth`, `firebase-firestore`, `firebase-storage`, `firebase-messaging`, `firebase-functions` (callable admin actions) |
+| Firebase | Firebase Android BoM **34.x** (BoM 35 needs Kotlin 2.4; move up with Kotlin): `firebase-auth`, `firebase-firestore`, `firebase-storage`, `firebase-messaging`, `firebase-functions` (callable admin actions) |
 | Google sign-in | **Credential Manager** (`androidx.credentials` + `googleid`) → Google ID token → Firebase Auth |
 | Drive access | Google **authorization API** (`play-services-auth`), scope `drive.file`; Drive REST API v3 with plain HTTP |
 | JSON | kotlinx.serialization (local files, Drive backup, HTTP) |
@@ -128,7 +128,7 @@ testdata/money/      shared money test cases (Kotlin and TypeScript)
 - **Self-update:** the app checks the latest GitHub release at most about every 20 hours, downloads the APK (GitHub URLs only), checks it is the same package signed with the same certificate, and installs through `PackageInstaller` (Android shows its own confirmation). The releases must be readable without a token, so the APKs must be in a **public** repo (see `open-items.md`).
 
 ## Environment and setup
-Not yet created: Firebase dev and production projects, Google Cloud OAuth consent screen with test users, Android and Web OAuth clients, Google Maps API key, release signing key. Claude guides the owner **step by step**; the owner performs each step. Tools on the Windows machine: Android Studio (includes the JDK, emulator and `adb`), Git, Node LTS (for the Firebase CLI and Functions), Firebase CLI.
+The dev project and its Google Cloud setup exist (see `firebase-and-costing.md`, "What exists"). Not yet created: the production project and the release signing key. Claude guides the owner **step by step**; the owner performs each step. Tools on the Windows machine: Android Studio (includes the JDK, emulator and `adb`), Git, Node LTS (for the Firebase CLI and Functions), Firebase CLI.
 
 ## Limitations and risks
 - **Android only.** iOS would need a rewrite.

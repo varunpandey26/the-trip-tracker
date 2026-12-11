@@ -168,5 +168,11 @@ The owner built another app ("thenummus") in native Kotlin, found it smooth and 
 126. **Trip code design** (open item 10): alphabet `ABCDEFGHJKMNPQRSTUVWXYZ23456789`, case-insensitive; server picks a unique random code; at most 10 failed join attempts per hour per account; the code works while the trip is active; the admin can turn joining on/off (logged).
 127. **Nickname** (open item 6): the main name is always the Google account name from sign-in. Each person has **one optional nickname for all trips**, edited any time in Settings → Profile; changes are logged in their trips. (Supersedes the per-trip nickname in 38.)
 
+## Phase 19 — Phase 2 build (Dec 2026)
+128. **Create, join, nickname and joining on/off run as callable Cloud Functions from Phase 2** (owner decision), brought forward from Phase 4. Region `asia-south1`. Phones only read Firestore; every write goes through Functions.
+129. Emulator tests run against a `demo-` project (`firebase/tests`), so they never touch the real dev project.
+130. Firebase BoM stays on 34.x while the project is on Kotlin 2.2 (BoM 35 libraries need Kotlin 2.4).
+131. The two-phone test uses a **second phone** with a second Google account added as an OAuth test user.
+
 ## Process rule from the owner
 **Do not implement or create application code until the owner specifically asks.** Discussion and understanding come first. (The owner asked development to start in Oct 2026. Large steps, such as removing the Expo code, still wait for an explicit yes.)
