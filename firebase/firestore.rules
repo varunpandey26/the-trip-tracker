@@ -1,8 +1,8 @@
 rules_version = '2';
 
-// Phase 2 rules (docs/data-model.md, "Security rules intent"). Every write goes through Cloud
-// Functions (admin rights, so these rules don't apply to them); phones only read. Phase 3 adds
-// expense writes and Phase 4 completes the rules. Anything not listed here is denied.
+// Rules (docs/data-model.md, "Security rules intent"). Most writes go through Cloud Functions
+// (admin rights, so these rules don't apply to them). Phones write only their own expenses
+// (Phase 3), so that works offline. Phase 4 completes the rules. Anything not listed is denied.
 service cloud.firestore {
   match /databases/{database}/documents {
     function signedIn() {
@@ -20,6 +20,29 @@ service cloud.firestore {
         && get(myMembership(tripId)).data.removedAt == null;
     }
 
+    function trip(tripId) {
+      return get(/databases/$(database)/documents/trips/$(tripId)).data;
+    }
+
+    // The fields of an expense (docs/data-model.md, "expenses"). Amounts are whole minor units.
+    function validExpense(d) {
+      return d.keys().hasOnly(['paidBy', 'amountMinor', 'categoryId', 'note', 'participants', 'sharesMinor',
+            'createdAt', 'createdAtDevice', 'updatedAtDevice', 'location', 'locationNote', 'place', 'deleted'])
+        && d.keys().hasAll(['paidBy', 'amountMinor', 'categoryId', 'note', 'participants', 'sharesMinor',
+            'createdAt', 'createdAtDevice', 'updatedAtDevice', 'location', 'locationNote', 'place', 'deleted'])
+        && d.amountMinor is int && d.amountMinor > 0 && d.amountMinor <= 100000000000000
+        && d.categoryId is string && d.categoryId.size() > 0 && d.categoryId.size() <= 40
+        && d.note is string && d.note.size() <= 200
+        && d.participants is list && d.participants.size() >= 1 && d.participants.size() <= 50
+        && d.sharesMinor is map
+        && d.createdAtDevice is int
+        && (d.updatedAtDevice == null || d.updatedAtDevice is int)
+        && (d.location == null || d.location is map)
+        && (d.locationNote == null || d.locationNote == 'not captured')
+        && (d.place == null || (d.place is string && d.place.size() <= 80))
+        && d.deleted is bool;
+    }
+
     // Your own profile (nickname). Written by setNickname.
     match /users/{uid} {
       allow read: if signedIn() && request.auth.uid == uid;
@@ -29,6 +52,30 @@ service cloud.firestore {
       allow read: if isMember(tripId);
 
       match /members/{memberId} {
+        allow read: if isMember(tripId);
+      }
+
+      // Members add and change only their own expenses, and only while the trip is active.
+      // Delete is a soft delete (deleted: true); where, when and who paid never change.
+      match /expenses/{expenseId} {
+        allow read: if isMember(tripId);
+        allow create: if isMember(tripId)
+          && trip(tripId).state == 'active'
+          && validExpense(request.resource.data)
+          && request.resource.data.paidBy == request.auth.uid
+          && request.resource.data.createdAt == request.time
+          && request.resource.data.deleted == false;
+        allow update: if isMember(tripId)
+          && trip(tripId).state == 'active'
+          && resource.data.paidBy == request.auth.uid
+          && resource.data.deleted == false
+          && validExpense(request.resource.data)
+          && request.resource.data.diff(resource.data).unchangedKeys().hasAll(
+               ['paidBy', 'createdAt', 'createdAtDevice', 'location', 'locationNote', 'place']);
+      }
+
+      // Custom categories: written by the addCategory function.
+      match /categories/{categoryId} {
         allow read: if isMember(tripId);
       }
 

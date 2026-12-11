@@ -1,20 +1,25 @@
 /*
- * Callable Cloud Functions (docs/data-model.md, "Cloud Functions"). Phase 2: create a trip, join
- * with a code, change the nickname, and turn joining on/off. They run with admin rights, so the
- * checks here are the real ones; the app only mirrors them for friendly messages.
+ * Cloud Functions (docs/data-model.md, "Cloud Functions"). Phase 2: create a trip, join with a code,
+ * change the nickname, and turn joining on/off. Phase 3: add a custom category, and the audit
+ * trigger for expenses. They run with admin rights, so the checks here are the real ones; the app
+ * only mirrors them for friendly messages.
  */
 import { randomInt } from 'node:crypto';
 import { initializeApp } from 'firebase-admin/app';
 import { FieldValue, getFirestore, type DocumentReference, type Transaction } from 'firebase-admin/firestore';
 import { setGlobalOptions } from 'firebase-functions/v2';
+import { onDocumentWritten } from 'firebase-functions/v2/firestore';
 import { HttpsError, onCall, type CallableRequest } from 'firebase-functions/v2/https';
 import {
+  checkNewCategory,
   checkNewTrip,
   checkNickname,
+  expenseAudit,
   generateCode,
   isJoinBlocked,
   normalizeCode,
   recordFailedJoin,
+  type ExpenseFields,
   type JoinLimit,
 } from './rules.js';
 
@@ -188,4 +193,57 @@ export const setJoining = onCall(async (request) => {
     audit(tx, tripRef, who.uid, open ? 'joining_opened' : 'joining_closed');
   });
   return { open };
+});
+
+/** Any member of an active trip adds a custom category with an unused colour and icon. Returns { categoryId }. */
+export const addCategory = onCall(async (request) => {
+  const who = caller(request);
+  const data = (request.data ?? {}) as { tripId?: unknown };
+  if (typeof data.tripId !== 'string' || data.tripId.length === 0) throw new HttpsError('invalid-argument', 'Bad request.');
+  const tripRef = db.doc(`trips/${data.tripId}`);
+  const categoryRef = tripRef.collection('categories').doc();
+  await db.runTransaction(async (tx) => {
+    const [trip, member, existing] = await Promise.all([
+      tx.get(tripRef),
+      tx.get(tripRef.collection('members').doc(who.uid)),
+      tx.get(tripRef.collection('categories')),
+    ]);
+    if (!trip.exists || !member.exists || member.get('removedAt') != null) {
+      throw new HttpsError('permission-denied', "You're not a member of this trip.");
+    }
+    if (trip.get('state') !== 'active') throw new HttpsError('failed-precondition', 'This trip has ended.');
+    const category = checkNewCategory(
+      request.data,
+      existing.docs.map((d) => ({ name: d.get('name'), colorKey: d.get('colorKey'), iconKey: d.get('iconKey') })),
+    );
+    if (typeof category === 'string') throw new HttpsError('invalid-argument', category);
+    tx.create(categoryRef, { ...category, createdBy: who.uid, createdAt: FieldValue.serverTimestamp() });
+    audit(tx, tripRef, who.uid, 'category_added', { categoryId: categoryRef.id, name: category.name });
+  });
+  return { categoryId: categoryRef.id };
+});
+
+/**
+ * Writes the audit entry for every expense add, edit and soft delete. Phones write expenses
+ * directly (so it works offline); this trigger is the trusted record of what changed.
+ */
+export const onExpenseWritten = onDocumentWritten('trips/{tripId}/expenses/{expenseId}', async (event) => {
+  const before = event.data?.before.exists ? (event.data.before.data() as ExpenseFields) : undefined;
+  const after = event.data?.after.exists ? (event.data.after.data() as ExpenseFields) : undefined;
+  const entry = expenseAudit(before, after);
+  if (entry === null || after === undefined) return;
+  // The event id keeps a retried trigger from writing the same entry twice.
+  await db
+    .doc(`trips/${event.params.tripId}/auditLog/expense-${event.id}`)
+    .create({
+      ...entry,
+      at: FieldValue.serverTimestamp(),
+      expenseId: event.params.expenseId,
+      amountMinor: after.amountMinor,
+      categoryId: after.categoryId,
+      note: after.note,
+    })
+    .catch((e: { code?: number }) => {
+      if (e.code !== 6) throw e; // 6 = ALREADY_EXISTS: this event was handled before.
+    });
 });

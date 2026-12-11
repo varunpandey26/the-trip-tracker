@@ -1,4 +1,4 @@
-/* Security rules: who may read what. Every write from a phone is denied in Phase 2. */
+/* Security rules: who may read what, and that phones write nothing but their own expenses (see expenses.test.ts). */
 import { after, before, beforeEach, test } from 'node:test';
 import { assertFails, assertSucceeds, type RulesTestEnvironment } from '@firebase/rules-unit-testing';
 import { collectionGroup, deleteDoc, doc, getDoc, getDocs, query, setDoc, updateDoc, where } from 'firebase/firestore';

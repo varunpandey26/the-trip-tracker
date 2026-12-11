@@ -77,3 +77,89 @@ export function checkNickname(input: unknown): string | null {
   const nickname = input.trim().replace(/\s+/g, ' ');
   return nickname.length <= MAX_NICKNAME ? nickname : null;
 }
+
+/*
+ * Categories (docs/expenses-and-splits.md, docs/brand.md). Mirrors
+ * app/src/main/java/com/thetriptracker/app/domain/model/Category.kt.
+ */
+export const DEFAULT_CATEGORIES = [
+  { id: 'fuel', name: 'Fuel' },
+  { id: 'food', name: 'Food' },
+  { id: 'stay', name: 'Stay' },
+  { id: 'fun', name: 'Fun' },
+  { id: 'transport', name: 'Transport' },
+  { id: 'other', name: 'Other' },
+] as const;
+export const CUSTOM_COLORS = ['green', 'brown', 'cyan', 'lime', 'violet', 'slate'] as const;
+export const CUSTOM_ICONS = ['bag', 'coffee', 'gift', 'firstaid', 'camera', 'plane', 'shirt', 'drink', 'parking', 'sparkle'] as const;
+export const MAX_CATEGORY_NAME = 20;
+
+export interface ExistingCategory {
+  name: string;
+  colorKey: string;
+  iconKey: string;
+}
+
+export interface NewCategory {
+  name: string;
+  colorKey: string;
+  iconKey: string;
+}
+
+/** Checks addCategory input against the trip's custom categories. Returns the category or a message. */
+export function checkNewCategory(data: unknown, existing: ExistingCategory[]): NewCategory | string {
+  const d = (data ?? {}) as Record<string, unknown>;
+  const name = typeof d.name === 'string' ? d.name.trim().replace(/\s+/g, ' ') : '';
+  if (name.length === 0) return 'Give the category a name.';
+  if (name.length > MAX_CATEGORY_NAME) return `Keep the name under ${MAX_CATEGORY_NAME} characters.`;
+  const key = name.toLowerCase();
+  const names = [...DEFAULT_CATEGORIES.map((c) => c.name), ...existing.map((c) => c.name)];
+  if (names.some((n) => n.toLowerCase() === key)) return 'There is already a category with that name.';
+  if (existing.length >= CUSTOM_COLORS.length) return 'This trip already has the most categories it can have.';
+
+  const colorKey = d.colorKey;
+  if (typeof colorKey !== 'string' || !(CUSTOM_COLORS as readonly string[]).includes(colorKey)) return 'Pick a colour.';
+  if (existing.some((c) => c.colorKey === colorKey)) return 'Another category already uses that colour.';
+  const iconKey = d.iconKey;
+  if (typeof iconKey !== 'string' || !(CUSTOM_ICONS as readonly string[]).includes(iconKey)) return 'Pick an icon.';
+  if (existing.some((c) => c.iconKey === iconKey)) return 'Another category already uses that icon.';
+  return { name, colorKey, iconKey };
+}
+
+/** The expense fields an audit entry compares, as stored in Firestore. */
+export interface ExpenseFields {
+  paidBy: string;
+  amountMinor: number;
+  categoryId: string;
+  note: string;
+  participants: string[];
+  deleted: boolean;
+  createdAtDevice?: number;
+  updatedAtDevice?: number | null;
+}
+
+export type ExpenseChange = { oldValue: unknown; newValue: unknown };
+
+/**
+ * The audit entry for one write to an expense, or null when nothing a person would notice
+ * changed. Participants are compared as sets.
+ */
+export function expenseAudit(
+  before: ExpenseFields | undefined,
+  after: ExpenseFields | undefined,
+): { type: string; actorUid: string; deviceAt: number | null; changes?: Record<string, ExpenseChange> } | null {
+  if (after === undefined) return null; // Documents are never hard-deleted by phones.
+  const base = { actorUid: after.paidBy };
+  if (before === undefined) return { type: 'expense_added', ...base, deviceAt: after.createdAtDevice ?? null };
+  if (!before.deleted && after.deleted) return { type: 'expense_deleted', ...base, deviceAt: after.updatedAtDevice ?? null };
+
+  const changes: Record<string, ExpenseChange> = {};
+  for (const field of ['amountMinor', 'categoryId', 'note'] as const) {
+    if (before[field] !== after[field]) changes[field] = { oldValue: before[field], newValue: after[field] };
+  }
+  const was = [...before.participants].sort();
+  const now = [...after.participants].sort();
+  if (was.join(',') !== now.join(',')) changes.participants = { oldValue: before.participants, newValue: after.participants };
+  if (Object.keys(changes).length === 0) return null;
+  return { type: 'expense_edited', ...base, deviceAt: after.updatedAtDevice ?? null, changes };
+}
