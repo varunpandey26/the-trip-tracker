@@ -130,5 +130,19 @@ Chronological record of what was decided, in the order the discussion happened. 
 98. **Custom bottom bar** built with `expo-router/ui` (`Tabs`, `TabList`, `TabTrigger`) with the raised orange Add button; routes `/`, `/map`, `/add`, `/balances`, `/activity` are placeholders until their phases.
 99. Theme tokens live in `app/src/theme/tokens.ts` (mirror of `brand.md`); theme preference is System / Light / Dark (not persisted yet).
 
+## Phase 15 — Switch to native Kotlin (Dec 2026)
+The owner built another app ("thenummus") in native Kotlin, found it smooth and about 4 MB, and asked to move this app to the same approach. iOS is no longer a constraint.
+
+100. **Android only, native Kotlin + Jetpack Compose + Material 3** (`minSdk 26`, Hilt, Coroutines/Flow, WorkManager, kotlinx.serialization), following the thenummus blueprint. **Supersedes 16** (iOS and Android), **33** (React Native / Expo / TypeScript for the app), **94** (Expo SDK 58) and the iOS plans in `product-overview.md`. iOS would need a rewrite and is out of scope.
+101. **Hybrid data:** Firestore (with its offline cache) for live trips; the thenummus **JSON-file store** for closed/restored trips, removed-member snapshots and per-phone data; **Google Drive** as the permanent copy. Firebase stays (the blueprint's "no Firebase" rule does not apply: live group sync and server-enforced rules need it).
+102. **Drive scope stays `drive.file`** (visible folder per trip), not the blueprint's hidden `drive.appdata`.
+103. **Cloud Functions stay in TypeScript.** The money math exists in Kotlin (app) and TypeScript (server checks); both must pass the **same shared test cases** in `testdata/money/`. **Supersedes 93's** shared TypeScript `shared/money` package and **95** (Vitest); app tests use JUnit 4.
+104. **Extras:** home-screen **widget** (Jetpack Glance) **in**; **self-update from GitHub releases** **in**; **app lock out**; **Gemini receipt scanning out**.
+105. **Same repo.** The Expo `app/`, `shared/money` and npm workspaces are replaced by the Kotlin project (removal is its own step, done when the owner confirms). Phase 0 restarts as a Kotlin scaffold; Phases 1–9 keep their order.
+106. **Package name stays `com.thetriptracker.app`** (from 97; the iOS bundle ID and Expo URL scheme no longer apply).
+107. **Distribution:** signed release APK built with Gradle and published as a GitHub release; no EAS. Supersedes the EAS Build plan.
+108. **Library choices:** Credential Manager → Firebase Auth for sign-in; Google authorization API for Drive; Maps Compose; Fused Location Provider; system photo picker + `Bitmap` compression for receipts; `PdfDocument` for the PDF; Compose `Canvas` for charts; Tabler icons as Android vector drawables (**supersedes 96**); fonts bundled in `res/font`. Custom bottom bar in Compose (**supersedes 98**); theme tokens move to Kotlin `Color.kt` (**supersedes 99**'s file location).
+109. Expected app size about **8 to 12 MB** (Firebase, Maps and Location add to the 4 MB baseline).
+
 ## Process rule from the owner
-**Do not implement or create application code until the owner specifically asks.** Discussion and understanding come first.
+**Do not implement or create application code until the owner specifically asks.** Discussion and understanding come first. (The owner asked development to start in Oct 2026. Large steps, such as removing the Expo code, still wait for an explicit yes.)

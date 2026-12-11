@@ -4,9 +4,9 @@
 **The Trip Tracker** — "Split the trip. Keep the friends." A mobile app for groups on a trip (for example five friends on a road trip) to log shared expenses in real time and always know who owes whom.
 
 ## Platform and audience
-- **Mobile only** (no desktop/web). **iOS and Android** are both supported by the code base.
-- Built with React Native (Expo). **Only an Android device is available for testing**, so Android is tested first; iOS is unverified until an iPhone tester exists.
-- **Personal / friends use**, not a public release at first. No Play Store review is needed; Android builds are shared as an APK or internal testing build. Google OAuth can stay in Testing mode.
+- **Android only**, native (Kotlin + Jetpack Compose). iOS is out of scope (decided Dec 2026; see `tech-stack.md`).
+- Small and smooth: a native app of roughly 8 to 12 MB.
+- **Personal / friends use**, not a public release at first. No Play Store: the APK is shared through GitHub releases and the app **updates itself** from them. Google OAuth can stay in Testing mode.
 - **English only.** **Light and dark themes** are both required.
 - Everything discussed ships together. There is **no "v1 vs later" split**: the first version includes all features described in these docs.
 
@@ -32,9 +32,13 @@
 - Push notifications
 - Google Drive backup (continuous), restore, read-only restored trips
 - Trip summary export as PDF
+- Home-screen widget for the active trip
+- Self-update from GitHub releases
 - Light and dark themes
 
 ## Explicitly out of scope
+- iOS
+- App lock (PIN / fingerprint) and AI features such as receipt scanning
 - Route tracking (only expense pins on a map)
 - Custom split amounts or percentages (only equal split among selected people)
 - Multiple currencies / live currency conversion (one trip currency)

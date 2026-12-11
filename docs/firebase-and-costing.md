@@ -18,6 +18,8 @@ Use the **Blaze (pay-as-you-go) plan**. It requires a billing card but keeps the
 | Authentication | Google sign-in | 50K monthly active users |
 | Cloud Messaging | Push | Free |
 
+Builds cost nothing: the APK is built locally with Gradle and published as a GitHub release (no EAS or other cloud build service).
+
 Google Drive API (backup) is free at this scale. Google Maps native mobile historically has no charge; re-verify.
 
 ## Usage estimate per trip

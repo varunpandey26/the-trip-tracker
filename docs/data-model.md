@@ -66,4 +66,8 @@ tripCodes/{code}                     lookup from code to tripId (for joining)
 6-character alphanumeric, displayed as `xx-xx-xx`. Alphabet (avoid confusing O/0, I/1), collision handling, brute-force protection, and expiry/disable are **OPEN**.
 
 ## Local storage
-Firestore's offline persistence is the local cache. In addition the app stores an on-device **snapshot of a trip** for removed members (as of removal) and for read-only restored trips.
+Firestore's offline persistence (on by default in the Android SDK) is the local cache for **live** trips. Everything else on the phone is stored as **JSON files** with the `JsonFileStore` design (schema version, crash-safe writes; see `tech-stack.md`):
+- `trips/<tripId>.json`: the on-device **snapshot of a trip** for removed members (as of removal), closed trips after the Firebase room is deleted, and read-only restored trips. Same format as Drive `trip.json`.
+- `device.json`, `backup-state.json`, `widget.json`, `updates.json`: per-phone settings, Drive backup status, widget summary, update check. Never synced.
+
+No Room/SQLite database is used.

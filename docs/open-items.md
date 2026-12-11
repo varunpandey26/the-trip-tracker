@@ -28,16 +28,18 @@ Things **not yet decided**. Do not invent answers; ask the owner. A recommendati
 ## Design
 16. ~~Dark theme palette~~ — **RESOLVED** (see `brand.md`). Dark versions of the missing screens are being designed together with their light versions.
 17. ~~Undesigned screens~~ — **DESIGNED** in light and dark (see `ui-screens.md`, "Designed in round 2"). **Pending owner review/approval.** Not yet designed: the force-settle confirmation dialog, PDF page 2 (expense list), the per-trip pending-settlements card on the dashboard, and the by-category breakdown on the live dashboard.
-18. ~~Production icon set~~ — **RESOLVED:** `@tabler/icons-react-native`.
+18. ~~Production icon set~~ — **RESOLVED:** Tabler icons (as in the mockups), converted to Android vector drawables.
 19. **Final app icon** artwork and adaptive-icon variants for Android.
 
 ## Technical / setup (deferred by the owner)
-20. Firebase project(s) (dev and production), Google Cloud project, OAuth consent screen with test users, Google Maps API key, EAS project, app signing.
+20. Firebase project(s) (dev and production), Google Cloud project, OAuth consent screen with test users, Android and Web OAuth clients, Google Maps API key, release signing key.
 21. Exact **security rules** and **Cloud Functions** (list in `data-model.md`), with emulator tests.
-22. Final **navigation structure and folder layout** for the app.
+22. ~~Final navigation structure and folder layout~~ — **RESOLVED:** see `tech-stack.md` (app structure and repo layout).
 23. **Privacy policy** covering location, Drive access, and receipts (needed even for friends use if distributing widely).
-24. **iOS** verification once an iPhone tester exists; Apple Developer account ($99/year) only then.
-25. **Build plan and order.** Suggested phases (each usable on its own): (1) sign-in, create/join trip, members; (2) add expense, live dashboard, balances; (3) offline mode and sync indicator; (4) settlements, budget percentages, alerts; (5) map, receipts, notifications; (6) Drive backup/restore, PDF export, close trip. Money math and security-rule tests come first. The owner has not yet approved a build plan.
+24. ~~iOS verification~~ — **DROPPED:** the app is Android only (decisions-log 100).
+25. ~~Build plan and order~~ — **RESOLVED:** Phases 0–9 approved (see `development-plan.md`).
+26. **Public repo for release APKs.** Self-update reads GitHub releases without a token, so the APKs must be in a public repo. *Recommendation:* a separate public repo that holds only releases (APK + notes), so this source repo can stay private. Alternative: make this repo public (no secrets are committed).
+27. **Widget contents.** *Proposed:* active trip name, total spent with the budget bar, your balance ("You're owed ₹X" / "You owe ₹X"), and an **Add expense** button; "No active trip" with an Open button otherwise; with several active trips, the one opened last. Confirm or change.
 
 ## Process
-- Owner has **not yet asked** for implementation. Next expected step: owner decides between designing the missing screens/dark palette and writing the build plan.
+- Development has started (Phase 0, restarted for the Kotlin stack in Dec 2026). Follow `development-plan.md`.

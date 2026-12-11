@@ -1,6 +1,6 @@
 # Notifications
 
-Push notifications use **Firebase Cloud Messaging (FCM)** via `@react-native-firebase/messaging`, displayed with `expo-notifications`. Notifications are sent by **Cloud Functions** reacting to trip data changes. Device tokens are stored per user.
+Push notifications use **Firebase Cloud Messaging (FCM)** via `firebase-messaging` (Android), displayed with `NotificationCompat` on notification channels. Android 13+ needs the notification permission. Notifications are sent by **Cloud Functions** reacting to trip data changes. Device tokens are stored per user.
 
 ## Events and recipients
 | Event | Who receives a push |

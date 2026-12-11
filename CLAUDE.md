@@ -1,6 +1,6 @@
 # CLAUDE.md — The Trip Tracker
 
-Mobile app (iOS + Android) for groups on a trip to share expenses live. One person creates a trip and gets a 6-character code, the others join with it, everyone sees the same live dashboard, anyone logs expenses, and the app works out who owes whom.
+Native Android app (Kotlin) for groups on a trip to share expenses live. One person creates a trip and gets a 6-character code, the others join with it, everyone sees the same live dashboard, anyone logs expenses, and the app works out who owes whom.
 
 ## Read the docs first (mandatory)
 
@@ -16,8 +16,8 @@ Reading order for a new session:
 
 ## Current project status
 
-- Phase: **Phase 0 (Foundations) in progress.** Specification, screen designs, and the development plan are done and approved. The owner asked development to start.
-- Repo state: docs, npm workspaces, `shared/money` shell, and a themed Expo app shell exist. No Firebase / Google Cloud project exists yet. **Guide the owner step by step, one step at a time**, through the Firebase, Google Cloud, and EAS setup; the owner performs the steps.
+- Phase: **Phase 0 (Foundations), restarted in Dec 2026 for the native Kotlin stack.** Specification, screen designs, and the development plan are done and approved. The owner asked development to start.
+- Repo state: docs are updated for Kotlin. The old Expo shell (`app/`, `shared/money`, npm workspace files) is **superseded but still present**; remove it only after the owner confirms. No Kotlin project, Firebase project or Google Cloud project exists yet. **Guide the owner step by step, one step at a time**, through the Firebase and Google Cloud setup; the owner performs the steps.
 - Do not start a later phase before the current one's "Done when" checks pass.
 - The build order, scope, tests, and "done when" checks for every phase are in `docs/development-plan.md`. Follow it phase by phase and tick the Progress list there.
 
@@ -28,19 +28,19 @@ Reading order for a new session:
 - When a decision changes, update the relevant doc **and** append to `docs/decisions-log.md` (mark what it supersedes).
 - **Git workflow (decided):** only the `main` branch, no feature branches or PRs. Commit small and often once development has started. **Push to GitHub in a batch after every 10 to 15 commits** (a "mega push"), and at the end of a phase if fewer are pending. Until the owner asks for development to start, commit/push only when asked. Commit messages follow the attribution rules supplied by the harness.
 - No time estimates; just continue phase by phase.
-- Keep explanations plain and short. The owner is comfortable with React Native / JavaScript, not Dart.
-- Only an Android device is available for testing. iOS is built to be supported but is unverified until an iPhone is available.
+- Keep explanations plain and short. The owner has built a native Kotlin app before and also knows React Native / JavaScript; not Dart.
+- **Android only.** Test on the owner's Android phone. iOS is out of scope.
 
 ## Development rules (coding has started: Phase 0 in progress)
 
-**Expo changes every SDK.** This project is on **Expo SDK 58** (see `app/package.json`). Before writing code that touches an Expo, EAS, or React Native API, read the matching versioned docs (`https://docs.expo.dev/versions/v58.0.0/`, index at `https://docs.expo.dev/llms.txt`) as `app/AGENTS.md` instructs. Install Expo-compatible packages with `npx expo install`, never plain `npm install`, unless the package is not Expo-managed. Verify with `npx tsc --noEmit`, `npx expo lint`, and `npx expo-doctor` from `app/`.
+**Stack (fixed):** native Android, **Kotlin + Jetpack Compose + Material 3**, Hilt, Coroutines/Flow, WorkManager, kotlinx.serialization, Gradle Kotlin DSL with a version catalog. **Firebase** on the Blaze plan (Auth, Firestore, Storage, Cloud Functions in **TypeScript**, FCM). Live trips in Firestore; everything else on the phone in **JSON files** via `JsonFileStore` (no Room/SQLite); Google Drive (`drive.file`) is the permanent copy. Full details, libraries and app structure in `docs/tech-stack.md`; follow its layer rules (`domain` has no Android imports; UI goes through repositories; inject `Clock` and ID generator).
 
-**Stack (fixed):** React Native with Expo (development builds, not Expo Go), TypeScript in strict mode, Firebase on the Blaze plan (Auth, Firestore, Storage, Cloud Functions, FCM). Details in `docs/tech-stack.md`.
+**Verify** with `gradlew test` and `gradlew lint` (and `tsc` for `functions/` and `firebase/` tests when touched). Test on the owner's phone over `adb` when a feature is done. Check current Android, Compose and Firebase docs before using an API you are unsure of.
 
 **Money (non-negotiable):**
-- All amounts are stored and computed as **integers in minor units** (paise/cents). Never use floating point for money.
+- All amounts are stored and computed as **integers in minor units** (`Long` paise/cents). Never use floating point for money.
 - Rounding of uneven splits must be deterministic so every phone computes identical results (`docs/money-math.md`).
-- The money math lives in one pure, dependency-free module with unit tests written **before** the UI that uses it.
+- The money math lives in one pure, dependency-free Kotlin module (`domain/money`) with unit tests written **before** the UI that uses it. The server's TypeScript copy must pass the same shared cases in `testdata/money/`.
 
 **Rules enforced on the server, not only in the UI:**
 - A member may write only their own expenses.
@@ -62,19 +62,19 @@ Reading order for a new session:
 ## Deployment rules (apply when we get there)
 
 - Firebase project is on **Blaze with a budget alert ($1–$5)**. Use separate dev and production Firebase projects.
-- Android first: distribute as an APK / internal testing build via EAS Build. No Play Store review needed (personal/friends use).
+- Distribute a signed release APK (built with `gradlew assembleRelease`, R8 on) as a **GitHub release**; the app updates itself from GitHub releases. No Play Store, no EAS.
 - Google OAuth stays in Testing mode (up to 100 test users added by email). Drive scope is `drive.file` only.
 - Cloud Functions deploy only after rules tests pass.
-- Never commit secrets, `google-services.json`, service-account keys, or API keys. Use environment config / EAS secrets.
-- iOS build (Apple Developer account, $99/year) is deferred until an iPhone tester exists.
+- Never commit secrets: `google-services.json`, `local.properties`, keystores, service-account keys, or API keys. The release key lives outside the repo and must be backed up.
 
 ## Repo layout (planned)
 
 ```
 CLAUDE.md          this file
 docs/              specification (source of truth)
-app/               Expo app (created, Phase 0)
-shared/money/      pure money engine (shell created, built in Phase 1)
-functions/         Cloud Functions     (not created yet, Phase 4)
-firebase/          rules, indexes, emulator tests (not created yet, Phase 4)
+settings.gradle.kts, build.gradle.kts, gradle/   Android project root (Phase 0)
+app/               Android app module, Kotlin (Phase 0; currently still the old Expo app)
+functions/         Cloud Functions, TypeScript (Phase 4)
+firebase/          rules, indexes, emulator tests (Phase 0 config, Phase 4 rules)
+testdata/money/    shared money test cases for Kotlin and TypeScript (Phase 1)
 ```

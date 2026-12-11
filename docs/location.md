@@ -20,5 +20,5 @@ A missing location **never blocks saving** an expense.
 - Pin colour = the expense's category colour (see `brand.md`).
 - Tapping a pin shows a card (e.g., "Beach resort · ₹4,500 · Paid by Varun · Calangute · 3 sharing").
 - Expenses with no location appear in lists but have no pin.
-- Library: `react-native-maps` (Google Maps on Android); `expo-location` for position. A Google Maps API key will be needed (set up later; check current pricing then).
+- Library: **Maps Compose** (Google Maps SDK for Android) for the map; the **Fused Location Provider** (`play-services-location`) for position, using its last known location when it is under 2 minutes old. A Google Maps API key will be needed (set up later; check current pricing then).
 - A static map image in the PDF export is **not** included (owner agreed to the PDF contents without a map; revisit if wanted).
