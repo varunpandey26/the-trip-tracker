@@ -7,7 +7,6 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
@@ -16,16 +15,12 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
-import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.unit.dp
 import com.thetriptracker.app.ui.components.EmptyState
-import com.thetriptracker.app.ui.components.Pill
-import com.thetriptracker.app.ui.components.TripCard
 import com.thetriptracker.app.ui.theme.Space
 import com.thetriptracker.app.ui.theme.Trip
 import com.thetriptracker.app.ui.theme.TripIcons
@@ -64,41 +59,6 @@ fun ScreenScaffold(
  * Placeholder screens for the navigation shell (Phase 0). Each is replaced by the real screen in
  * its phase (see docs/development-plan.md).
  */
-
-@Composable
-fun DashboardScreen(onOpenSettings: () -> Unit) {
-    ScreenScaffold(
-        title = "Dashboard",
-        action = {
-            IconButton(onClick = onOpenSettings) {
-                Icon(TripIcons.Settings, contentDescription = "Settings", tint = Trip.colors.ink)
-            }
-        },
-    ) {
-        // A sample of the total-spent card, to check the theme in light and dark.
-        TripCard(Modifier.fillMaxWidth(), color = Trip.colors.totalCard) {
-            Text("Total spent", style = TripType.label, color = Trip.colors.onTotalCard.copy(alpha = 0.75f))
-            Text("₹0", style = TripType.amountLarge, color = Trip.colors.onTotalCard)
-            Spacer(Modifier.height(Space.s))
-            LinearProgressIndicator(
-                progress = { 0f },
-                modifier = Modifier.fillMaxWidth().height(6.dp),
-                color = Trip.colors.primary,
-                trackColor = Trip.colors.onTotalCard.copy(alpha = 0.14f),
-                strokeCap = StrokeCap.Round,
-                drawStopIndicator = {},
-            )
-        }
-        Row(horizontalArrangement = Arrangement.spacedBy(Space.s)) {
-            val cat = Trip.colors.categories
-            Pill("Fuel", cat.fuel.chip, cat.fuel.chipText)
-            Pill("Food", cat.food.chip, cat.food.chipText)
-            Pill("Stay", cat.stay.chip, cat.stay.chipText)
-            Pill("Fun", cat.fun_.chip, cat.fun_.chipText)
-        }
-        EmptyState("No expenses yet", "Tap the plus to add the first one.")
-    }
-}
 
 @Composable
 fun MapScreen() = ScreenScaffold(title = "Trip map") {

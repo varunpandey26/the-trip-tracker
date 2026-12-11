@@ -50,4 +50,24 @@ object TripIcons {
     val Back = stroke("Back", "M15 6l-6 6 6 6")
     val Check = stroke("Check", "M5 12l5 5L20 7")
     val CloudOff = stroke("CloudOff", "M3 3l18 18", "M18 18H7a5 5 0 0 1-.9-9.9M9.6 5.6A6 6 0 0 1 18 9a4.5 4.5 0 0 1 2.4 7.6")
+    val Users = stroke(
+        "Users",
+        circle(9f, 7f, 4f),
+        "M3 21v-2a4 4 0 0 1 4-4h4a4 4 0 0 1 4 4v2",
+        "M16 3.13a4 4 0 0 1 0 7.75",
+        "M21 21v-2a4 4 0 0 0-3-3.85",
+    )
+    val Lock = stroke(
+        "Lock",
+        "M5 13a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v6a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2z",
+        "M8 11V7a4 4 0 1 1 8 0v4",
+    )
+    val Share = stroke(
+        "Share",
+        circle(6f, 12f, 3f),
+        circle(18f, 6f, 3f),
+        circle(18f, 18f, 3f),
+        "M8.7 10.7l6.6-3.4",
+        "M8.7 13.3l6.6 3.4",
+    )
 }
