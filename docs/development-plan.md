@@ -69,7 +69,7 @@ The money engine lives in Kotlin (`app/.../domain/money`) and is ported to TypeS
    - Add the Android app (`com.thetriptracker.app`, debug key SHA-1) to the Firebase dev project and download `google-services.json` (kept out of git).
    - Google Cloud: OAuth consent screen in **Testing** mode with the owner and friends added as test users; enable the Drive API; Android OAuth client (package name + SHA-1) and the **Web** OAuth client whose ID Credential Manager needs (stored in `local.properties`); Google Maps API key for Android (verify pricing/free tier at that time).
    - Install tooling on the Windows machine: Android Studio (JDK, emulator, `adb`), Git, Node LTS, Firebase CLI.
-2. **Remove the old Expo code** (`app/` Expo project, `shared/money` TypeScript shell, npm workspace files) once the owner confirms.
+2. ~~Remove the old Expo code~~ (`app/` Expo project, `shared/money` TypeScript shell, npm workspace files). Done Dec 2026.
 3. Scaffold the Android project as in `tech-stack.md`: Gradle Kotlin DSL, version catalog, `:app` module, Hilt Application, `MainActivity`, `.gitignore` for all secret files, `local.properties` keys read into `BuildConfig`, document how config files are supplied.
 4. `JsonFileStore` + `FileFormats.kt` with round-trip and schema tests; `device.json` for the theme choice.
 5. **Theme system:** light and dark colour tokens exactly as in `brand.md` (colours, category chips, money colours, radii, spacing) in `Color.kt`/`Theme.kt`, Plus Jakarta Sans and Inter in `res/font` with tabular figures for money, System/Light/Dark switching, shared composables (card, pill, orange CTA with navy label, input, bottom sheet, banner), Tabler icons as vector drawables.
@@ -233,7 +233,7 @@ The money engine lives in Kotlin (`app/.../domain/money`) and is ported to TypeS
 ## Progress
 Update this list as phases complete.
 
-- [ ] Phase 0 — Foundations (restarted for Kotlin, Dec 2026). **Done so far:** docs updated for the Kotlin stack. The earlier Expo shell (Oct 2026) is superseded and still in the repo until the owner confirms its removal. **Still to do:** remove the Expo code, Kotlin scaffold, `JsonFileStore`, theme and navigation shell, owner's Firebase/Google Cloud setup (step by step), Firebase CLI and emulator config, first debug build on the owner's phone.
+- [ ] Phase 0 — Foundations (restarted for Kotlin, Dec 2026). **Done so far:** docs updated for the Kotlin stack; the earlier Expo shell (Oct 2026) removed; `.gitignore` and `.gitattributes` set for Android and Firebase. **Still to do:** Kotlin scaffold, `JsonFileStore`, theme and navigation shell, owner's Firebase/Google Cloud setup (step by step), Firebase CLI and emulator config, first debug build on the owner's phone.
 - [ ] Phase 1 — Money engine
 - [ ] Phase 2 — Auth, trips, members
 - [ ] Phase 3 — Expenses and live dashboard

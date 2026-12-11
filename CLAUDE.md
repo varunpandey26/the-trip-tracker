@@ -17,7 +17,7 @@ Reading order for a new session:
 ## Current project status
 
 - Phase: **Phase 0 (Foundations), restarted in Dec 2026 for the native Kotlin stack.** Specification, screen designs, and the development plan are done and approved. The owner asked development to start.
-- Repo state: docs are updated for Kotlin. The old Expo shell (`app/`, `shared/money`, npm workspace files) is **superseded but still present**; remove it only after the owner confirms. No Kotlin project, Firebase project or Google Cloud project exists yet. **Guide the owner step by step, one step at a time**, through the Firebase and Google Cloud setup; the owner performs the steps.
+- Repo state: docs are updated for Kotlin, and the old Expo shell has been removed (it remains in git history). No Kotlin project, Firebase project or Google Cloud project exists yet. **Guide the owner step by step, one step at a time**, through the Firebase and Google Cloud setup; the owner performs the steps.
 - Do not start a later phase before the current one's "Done when" checks pass.
 - The build order, scope, tests, and "done when" checks for every phase are in `docs/development-plan.md`. Follow it phase by phase and tick the Progress list there.
 
@@ -73,7 +73,7 @@ Reading order for a new session:
 CLAUDE.md          this file
 docs/              specification (source of truth)
 settings.gradle.kts, build.gradle.kts, gradle/   Android project root (Phase 0)
-app/               Android app module, Kotlin (Phase 0; currently still the old Expo app)
+app/               Android app module, Kotlin (Phase 0)
 functions/         Cloud Functions, TypeScript (Phase 4)
 firebase/          rules, indexes, emulator tests (Phase 0 config, Phase 4 rules)
 testdata/money/    shared money test cases for Kotlin and TypeScript (Phase 1)

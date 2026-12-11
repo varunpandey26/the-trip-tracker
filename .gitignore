@@ -1,32 +1,30 @@
-# dependencies
-node_modules/
-
-# builds and caches
-dist/
+# Android / Gradle
+.gradle/
+.kotlin/
 build/
-.expo/
-.expo-shared/
-web-build/
+/captures
+.externalNativeBuild/
+.cxx/
+*.iml
+*.apk
+*.aab
+
+# Node (functions/, firebase/ tests)
+node_modules/
+functions/lib/
 *.tsbuildinfo
 coverage/
 
-# native generated (we use EAS development builds)
-app/android/
-app/ios/
-
 # secrets and local config (never commit)
+local.properties
 .env
 .env.*
 !.env.example
 google-services.json
-GoogleService-Info.plist
 service-account*.json
 *-firebase-adminsdk-*.json
 *.keystore
 *.jks
-*.p8
-*.p12
-*.mobileprovision
 
 # firebase local
 .firebase/
@@ -37,9 +35,9 @@ pubsub-debug.log
 .runtimeconfig.json
 
 # editor / OS
+.idea/
 .vscode/*
 !.vscode/extensions.json
-.idea/
 .DS_Store
 Thumbs.db
 

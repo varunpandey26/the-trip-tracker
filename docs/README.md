@@ -2,7 +2,7 @@
 
 This folder is the complete specification of **The Trip Tracker**, captured from a detailed discussion between the owner and Claude (Oct 2026). If the original chat is lost, everything needed to continue is here.
 
-**Status:** specification complete; open items remain (see `open-items.md`). In Dec 2026 the stack changed to **native Android (Kotlin + Jetpack Compose)** with Firebase; Phase 0 (Foundations) restarts on that stack. The old Expo shell is still in the repo until its removal is confirmed. See `tech-stack.md` and `development-plan.md`.
+**Status:** specification complete; open items remain (see `open-items.md`). In Dec 2026 the stack changed to **native Android (Kotlin + Jetpack Compose)** with Firebase; Phase 0 (Foundations) restarts on that stack. The old Expo shell has been removed (it remains in git history). See `tech-stack.md` and `development-plan.md`.
 
 ## How to read these docs
 
