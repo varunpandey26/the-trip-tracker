@@ -37,6 +37,15 @@ Approved by the owner ("everything is fine for now"). The first mockups were sho
 
 Secondary text colour used in mockups: `#5B6B7B`.
 
+### Other light-theme tokens (approved Dec 2026)
+| Name | Hex | Use |
+|---|---|---|
+| Hairline | `#E4DDCF` | Borders, dividers, unselected chips |
+| Card border | `#EDE7DA` | Subtle card outline |
+| Muted | `#7A8896` | Placeholders, metadata |
+| Progress track | Navy `#12263A` at 14% | Track behind progress bars |
+| Text on teal | `#06222A` | Text on teal fills (selected chips) in **both** themes; white on teal `#0E9F8E` is only about 3.3:1 and fails contrast |
+
 ### Category colours (chart slices, chips, map pins)
 | Category | Icon (Tabler name used in mockups) | Chip background | Chip text / pin colour |
 |---|---|---|---|
@@ -49,7 +58,7 @@ Secondary text colour used in mockups: `#5B6B7B`.
 
 Custom categories get colours/icons **not already used** by another category.
 
-Light-theme pin colours for Transport and Other were not specified in the first mockups; the app uses `#378ADD` (Transport) and `#888780` (Other), taken from the same blue and grey ramps. Implemented in `app/src/theme/tokens.ts`, which mirrors this file; if the two ever disagree, fix `tokens.ts` to match `brand.md`.
+Light-theme pin colours for Transport and Other were not specified in the first mockups; the app uses `#378ADD` (Transport) and `#888780` (Other), taken from the same blue and grey ramps. Implemented in `app/src/main/java/com/thetriptracker/app/ui/theme/Color.kt`, which mirrors this file; if the two ever disagree, fix `Color.kt` to match `brand.md`.
 
 ## Typography
 - **Plus Jakarta Sans** — headings, buttons, big numbers

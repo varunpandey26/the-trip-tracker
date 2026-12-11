@@ -157,5 +157,11 @@ The owner built another app ("thenummus") in native Kotlin, found it smooth and 
 117. OAuth consent screen **External, Testing**, scope **`drive.file`** only; Drive API and Maps SDK for Android enabled; Maps key restricted to `com.thetriptracker.app` + debug SHA-1 and to the Maps SDK only.
 118. Firebase CLI config (`.firebaserc`, `firebase.json`, `firebase/` rules and indexes) is committed; `google-services.json` and `local.properties` are not.
 
+## Phase 18 — Before the money engine (Dec 2026)
+119. **Rounding (open item 11):** participants in join order (then account ID); FNV-1a 32-bit hash of the expense ID, mod the participant count, picks where the extra units start; they go to consecutive participants, wrapping. See `money-math.md` §2.
+120. **Tie-break (open item 12):** join order, then account ID, for both people who owe and people who are owed.
+121. **Light-only tokens (open item 28)** approved: hairline `#E4DDCF`, card border `#EDE7DA`, muted `#7A8896`, track navy at 14%, text on teal `#06222A` in both themes. Added to `brand.md`.
+122. **Inter (open item 29):** the official Inter v4.1 variable font (`rsms/inter`, OFL) is bundled; body text no longer falls back to the phone's font.
+
 ## Process rule from the owner
 **Do not implement or create application code until the owner specifically asks.** Discussion and understanding come first. (The owner asked development to start in Oct 2026. Large steps, such as removing the Expo code, still wait for an explicit yes.)

@@ -19,11 +19,15 @@ private fun jakarta(weight: Int) = Font(
 /** Headings, buttons, big numbers (brand.md). Variable font; only 400 and 500 are used. */
 val PlusJakartaSans = FontFamily(jakarta(400), jakarta(500))
 
-/**
- * Body, labels, lists (brand.md). The Inter font file is not bundled yet, so the phone's sans-serif
- * stands in. When res/font/inter.ttf is added, build this family from it like [PlusJakartaSans].
- */
-val Inter: FontFamily = FontFamily.SansSerif
+@OptIn(ExperimentalTextApi::class)
+private fun inter(weight: Int) = Font(
+    resId = R.font.inter,
+    weight = FontWeight(weight),
+    variationSettings = FontVariation.Settings(FontVariation.weight(weight)),
+)
+
+/** Body, labels, lists (brand.md). Inter v4.1 variable font (OFL, docs/licenses/Inter-OFL.txt). */
+val Inter = FontFamily(inter(400), inter(500))
 
 /** Type scale. Two weights only (regular 400, medium 500); money uses tabular figures. */
 object TripType {

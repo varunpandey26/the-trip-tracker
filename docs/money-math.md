@@ -10,8 +10,13 @@ All of this must live in **one pure, dependency-free module with unit tests writ
 - For an expense of `amount` split among `n` selected participants: `base = floor(amount / n)`, `remainder = amount mod n`.
 - The `remainder` extra minor units are given **one each to `remainder` participants chosen by a fixed deterministic rule derived from the expense ID**, so the extra unit rotates fairly across expenses and every device agrees.
 - Example: ₹100.00 (10000 paise) among 3 → 3334 + 3333 + 3333 paise.
-- **PROPOSED exact algorithm (finalise when implementing):** sort participants by join order; hash the expense ID to a start index; give the extra units to `remainder` consecutive participants starting at that index (wrapping). Document the final algorithm in code and in this file.
-- Shares always sum exactly to the amount.
+- **Exact algorithm (decided Dec 2026, open item 11):**
+  1. **Join order:** sort the participants by `joinedAt` (earliest first); equal times are ordered by account ID (`uid`, plain string comparison).
+  2. **Hash:** `h` = **FNV-1a 32-bit** of the expense ID's UTF-8 bytes: start with `2166136261`; for each byte, `h = (h XOR byte) × 16777619`, kept to 32 bits (unsigned).
+  3. **Start:** `start = h mod n` (with `h` unsigned).
+  4. The participants at positions `start, start+1, …` (wrapping round to 0) get one extra unit each, for `remainder` participants.
+  - The same steps run in Kotlin (app) and TypeScript (server); both must pass the shared cases in `testdata/money/`.
+- Shares always sum exactly to the amount. An amount of zero or less, no participants, or the same participant twice is rejected.
 
 ## 3. Definitions (per member, over non-deleted expenses)
 - **Paid** = sum of amounts of expenses that member paid.
@@ -26,7 +31,7 @@ All of this must live in **one pure, dependency-free module with unit tests writ
 ## 4. Who pays whom (fewest payments)
 - Greedy matching: repeatedly match the member who owes the most with the member who is owed the most, creating a payment for the smaller of the two amounts; repeat until all balances are zero.
 - Produces at most **(members − 1)** payments. Not guaranteed to be the absolute minimum, but near-minimal and easy to explain. Owner agreed.
-- Ties must be broken deterministically (e.g., by member join order) so all devices show the same list.
+- **Ties (decided Dec 2026, open item 12):** when two people owe the same amount, or are owed the same amount, the one who joined first goes first; equal join times are ordered by account ID. So every phone shows the same list in the same order.
 - Each resulting row is a **settlement line**: "B owes A ₹X".
 
 ## 5. Settlements and the closing check

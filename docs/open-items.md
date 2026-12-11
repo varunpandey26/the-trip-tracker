@@ -17,8 +17,8 @@ Things **not yet decided**. Do not invent answers; ask the owner. A recommendati
 10. **Code design.** Alphabet (avoid O/0, I/1), collision handling, brute-force protection (rate limiting), and whether the code expires or can be turned off by the admin after everyone joins.
 
 ## Money math
-11. **Exact rounding algorithm** (proposed: sort participants by join order, hash expense ID to a start index, give the remainder units to consecutive participants). Finalise and test when implementing.
-12. **Tie-breaking** in the who-pays-whom algorithm (proposed: join order).
+11. ~~Exact rounding algorithm~~ — **RESOLVED** Dec 2026: join order, FNV-1a 32-bit hash of the expense ID picks the start (see `money-math.md` §2).
+12. ~~Tie-breaking~~ — **RESOLVED** Dec 2026: join order, then account ID (see `money-math.md` §4).
 
 ## Drive and storage
 13. **Drive storage quota.** What if a member's Drive is full? *Recommendation:* show a clear warning and keep retrying; do not block trip use.
@@ -40,8 +40,8 @@ Things **not yet decided**. Do not invent answers; ask the owner. A recommendati
 25. ~~Build plan and order~~ — **RESOLVED:** Phases 0–9 approved (see `development-plan.md`).
 26. **Public repo for release APKs.** Self-update reads GitHub releases without a token, so the APKs must be in a public repo. *Recommendation:* a separate public repo that holds only releases (APK + notes), so this source repo can stay private. Alternative: make this repo public (no secrets are committed).
 27. **Widget contents.** *Proposed:* active trip name, total spent with the budget bar, your balance ("You're owed ₹X" / "You owe ₹X"), and an **Add expense** button; "No active trip" with an Open button otherwise; with several active trips, the one opened last. Confirm or change.
-28. **Light-theme tokens missing from `brand.md`.** The Kotlin theme needed a few light values brand.md does not give; they are marked PROPOSED in `ui/theme/Color.kt`: hairline `#E4DDCF`, card border `#EDE7DA`, muted text `#7A8896`, progress track navy at 14%, and **text on teal `#06222A`** (white on teal `#0E9F8E` is only about 3.3:1, failing contrast, so the dark-theme rule is reused). *Recommendation:* accept and copy into brand.md.
-29. **Inter font file.** Plus Jakarta Sans is bundled (copied from thenummus). Inter is not on this machine, so body text uses the phone's sans-serif for now. *Recommendation:* download the Inter variable font (OFL) from the official Inter / Google Fonts source into `res/font/inter.ttf` with its licence in `docs/licenses/`; needs the owner's OK to download.
+28. ~~Light-theme tokens missing from `brand.md`~~ — **RESOLVED** Dec 2026: the proposed values were approved and added to `brand.md` ("Other light-theme tokens").
+29. ~~Inter font file~~ — **RESOLVED** Dec 2026: owner approved downloading the official Inter variable font (OFL) into `res/font`.
 
 ## Process
 - Development has started (Phase 0, restarted for the Kotlin stack in Dec 2026). Follow `development-plan.md`.

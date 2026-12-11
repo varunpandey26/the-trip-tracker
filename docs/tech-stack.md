@@ -58,7 +58,7 @@ Start from the thenummus version catalog (newer stable versions are fine; keep t
 | Home-screen widget | Jetpack **Glance** (`glance-appwidget`) |
 | Self-update | GitHub releases API + `PackageInstaller` session |
 | Icons | **Tabler-style** icons (24px grid, 2px round stroke, as in the mockups) built as Compose `ImageVector`s in `ui/theme/TripIcons.kt`, only the ones used (the thenummus approach) |
-| Fonts | Plus Jakarta Sans and Inter bundled in `res/font` (OFL; licences kept in `docs/licenses/`); tabular figures via the `tnum` font feature. Inter is not bundled yet (open item 29) |
+| Fonts | Plus Jakarta Sans and Inter bundled in `res/font` (OFL; licences kept in `docs/licenses/`); tabular figures via the `tnum` font feature. Plus Jakarta Sans copied from thenummus; Inter v4.1 `InterVariable.ttf` from the official `rsms/inter` repo (about 860 KB) |
 | Money | Pure Kotlin module in `domain/money`, `Long` minor units, no floats. See `money-math.md` |
 | App tests | JUnit 4 + `kotlinx-coroutines-test` |
 | Rules and Functions tests | Firebase emulator suite with `@firebase/rules-unit-testing` (TypeScript) |

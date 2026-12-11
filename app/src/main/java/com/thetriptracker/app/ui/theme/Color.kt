@@ -5,7 +5,7 @@ import androidx.compose.ui.graphics.Color
 
 /**
  * Colour tokens, mirroring docs/brand.md. If this file and brand.md ever disagree, fix this file.
- * Values marked PROPOSED are not in brand.md yet (picked to match it); confirm them with the owner.
+ * Light-only extras (hairline, card border, muted, track, text on teal) are in brand.md, "Other light-theme tokens".
  */
 @Immutable
 data class CategoryColors(val chip: Color, val chipText: Color, val pin: Color)
@@ -65,13 +65,13 @@ val LightTripColors = TripColors(
     background = Color(0xFFF6F1E7),
     surface = Color(0xFFFFFFFF),
     raised = Color(0xFFFFFFFF),
-    hairline = Color(0xFFE4DDCF), // PROPOSED
-    cardBorder = Color(0xFFEDE7DA), // PROPOSED
+    hairline = Color(0xFFE4DDCF),
+    cardBorder = Color(0xFFEDE7DA),
     ink = Navy,
     secondary = Color(0xFF5B6B7B),
-    muted = Color(0xFF7A8896), // PROPOSED
+    muted = Color(0xFF7A8896),
     primary = Color(0xFF0E9F8E),
-    onPrimary = Color(0xFF06222A), // PROPOSED: dark text like the dark theme; white on teal fails contrast
+    onPrimary = Color(0xFF06222A), // dark text: white on teal fails contrast
     cta = Orange,
     onCta = Navy,
     totalCard = Navy,
@@ -80,7 +80,7 @@ val LightTripColors = TripColors(
     owe = Color(0xFFE5484D),
     warning = Color(0xFFF5A524),
     pending = Color(0xFF8A97A5),
-    progressTrack = Color(0x2412263A), // PROPOSED: navy at 14%, mirroring the dark track
+    progressTrack = Color(0x2412263A), // navy at 14%
     categories = CategoryPalette(
         fuel = CategoryColors(Color(0xFFFDEBC8), Color(0xFF7A4A06), Color(0xFFBA7517)),
         food = CategoryColors(Color(0xFFFFE0D6), Color(0xFF8A2F12), Color(0xFFD85A30)),
