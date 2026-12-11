@@ -1,0 +1,1400 @@
+{
+  "schemaVersion": 1,
+  "cases": [
+    {
+      "name": "three friends, selective split, deleted expense ignored",
+      "members": [
+        {
+          "uid": "a",
+          "joinedAt": 1
+        },
+        {
+          "uid": "b",
+          "joinedAt": 2
+        },
+        {
+          "uid": "c",
+          "joinedAt": 3
+        }
+      ],
+      "expenses": [
+        {
+          "id": "e1",
+          "paidBy": "a",
+          "amount": 3000,
+          "participants": [
+            "a",
+            "b",
+            "c"
+          ],
+          "createdAt": 10
+        },
+        {
+          "id": "e2",
+          "paidBy": "b",
+          "amount": 600,
+          "participants": [
+            "b",
+            "c"
+          ],
+          "createdAt": 11
+        },
+        {
+          "id": "e3",
+          "paidBy": "c",
+          "amount": 9000,
+          "participants": [
+            "a",
+            "b",
+            "c"
+          ],
+          "createdAt": 12,
+          "deleted": true
+        }
+      ],
+      "settlements": [],
+      "expected": {
+        "balances": {
+          "a": {
+            "paid": 3000,
+            "fairShare": 1000,
+            "sent": 0,
+            "received": 0,
+            "net": 2000
+          },
+          "b": {
+            "paid": 600,
+            "fairShare": 1300,
+            "sent": 0,
+            "received": 0,
+            "net": -700
+          },
+          "c": {
+            "paid": 0,
+            "fairShare": 1300,
+            "sent": 0,
+            "received": 0,
+            "net": -1300
+          }
+        },
+        "lines": [
+          {
+            "from": "c",
+            "to": "a",
+            "amount": 1300
+          },
+          {
+            "from": "b",
+            "to": "a",
+            "amount": 700
+          }
+        ],
+        "canClose": false
+      }
+    },
+    {
+      "name": "only confirmed settlements count; claimed and rejected do not",
+      "members": [
+        {
+          "uid": "a",
+          "joinedAt": 1
+        },
+        {
+          "uid": "b",
+          "joinedAt": 2
+        },
+        {
+          "uid": "c",
+          "joinedAt": 3
+        }
+      ],
+      "expenses": [
+        {
+          "id": "e1",
+          "paidBy": "a",
+          "amount": 3000,
+          "participants": [
+            "a",
+            "b",
+            "c"
+          ],
+          "createdAt": 10
+        },
+        {
+          "id": "e2",
+          "paidBy": "b",
+          "amount": 600,
+          "participants": [
+            "b",
+            "c"
+          ],
+          "createdAt": 11
+        }
+      ],
+      "settlements": [
+        {
+          "id": "s1",
+          "from": "c",
+          "to": "a",
+          "amount": 1300,
+          "status": "confirmed"
+        },
+        {
+          "id": "s2",
+          "from": "b",
+          "to": "a",
+          "amount": 700,
+          "status": "claimed"
+        },
+        {
+          "id": "s3",
+          "from": "b",
+          "to": "a",
+          "amount": 700,
+          "status": "rejected"
+        }
+      ],
+      "expected": {
+        "balances": {
+          "a": {
+            "paid": 3000,
+            "fairShare": 1000,
+            "sent": 0,
+            "received": 1300,
+            "net": 700
+          },
+          "b": {
+            "paid": 600,
+            "fairShare": 1300,
+            "sent": 0,
+            "received": 0,
+            "net": -700
+          },
+          "c": {
+            "paid": 0,
+            "fairShare": 1300,
+            "sent": 1300,
+            "received": 0,
+            "net": 0
+          }
+        },
+        "lines": [
+          {
+            "from": "b",
+            "to": "a",
+            "amount": 700
+          }
+        ],
+        "canClose": false
+      }
+    },
+    {
+      "name": "expense edited after a settlement: settlement stays, balances recompute",
+      "members": [
+        {
+          "uid": "a",
+          "joinedAt": 1
+        },
+        {
+          "uid": "b",
+          "joinedAt": 2
+        },
+        {
+          "uid": "c",
+          "joinedAt": 3
+        }
+      ],
+      "expenses": [
+        {
+          "id": "e1",
+          "paidBy": "a",
+          "amount": 3000,
+          "participants": [
+            "a",
+            "b",
+            "c"
+          ],
+          "createdAt": 10
+        },
+        {
+          "id": "e2",
+          "paidBy": "b",
+          "amount": 1200,
+          "participants": [
+            "b",
+            "c"
+          ],
+          "createdAt": 11
+        }
+      ],
+      "settlements": [
+        {
+          "id": "s1",
+          "from": "c",
+          "to": "a",
+          "amount": 1300,
+          "status": "confirmed"
+        }
+      ],
+      "expected": {
+        "balances": {
+          "a": {
+            "paid": 3000,
+            "fairShare": 1000,
+            "sent": 0,
+            "received": 1300,
+            "net": 700
+          },
+          "b": {
+            "paid": 1200,
+            "fairShare": 1600,
+            "sent": 0,
+            "received": 0,
+            "net": -400
+          },
+          "c": {
+            "paid": 0,
+            "fairShare": 1600,
+            "sent": 1300,
+            "received": 0,
+            "net": -300
+          }
+        },
+        "lines": [
+          {
+            "from": "b",
+            "to": "a",
+            "amount": 400
+          },
+          {
+            "from": "c",
+            "to": "a",
+            "amount": 300
+          }
+        ],
+        "canClose": false
+      }
+    },
+    {
+      "name": "everything settled (one force-settled), trip can close",
+      "members": [
+        {
+          "uid": "a",
+          "joinedAt": 1
+        },
+        {
+          "uid": "b",
+          "joinedAt": 2
+        },
+        {
+          "uid": "c",
+          "joinedAt": 3
+        }
+      ],
+      "expenses": [
+        {
+          "id": "e1",
+          "paidBy": "a",
+          "amount": 3000,
+          "participants": [
+            "a",
+            "b",
+            "c"
+          ],
+          "createdAt": 10
+        },
+        {
+          "id": "e2",
+          "paidBy": "b",
+          "amount": 600,
+          "participants": [
+            "b",
+            "c"
+          ],
+          "createdAt": 11
+        }
+      ],
+      "settlements": [
+        {
+          "id": "s1",
+          "from": "c",
+          "to": "a",
+          "amount": 1300,
+          "status": "confirmed"
+        },
+        {
+          "id": "s2",
+          "from": "b",
+          "to": "a",
+          "amount": 700,
+          "status": "force_settled"
+        }
+      ],
+      "expected": {
+        "balances": {
+          "a": {
+            "paid": 3000,
+            "fairShare": 1000,
+            "sent": 0,
+            "received": 2000,
+            "net": 0
+          },
+          "b": {
+            "paid": 600,
+            "fairShare": 1300,
+            "sent": 700,
+            "received": 0,
+            "net": 0
+          },
+          "c": {
+            "paid": 0,
+            "fairShare": 1300,
+            "sent": 1300,
+            "received": 0,
+            "net": 0
+          }
+        },
+        "lines": [],
+        "canClose": true
+      }
+    },
+    {
+      "name": "a pending claim blocks closing even when every balance is zero",
+      "members": [
+        {
+          "uid": "a",
+          "joinedAt": 1
+        },
+        {
+          "uid": "b",
+          "joinedAt": 2
+        }
+      ],
+      "expenses": [
+        {
+          "id": "e1",
+          "paidBy": "a",
+          "amount": 1000,
+          "participants": [
+            "a",
+            "b"
+          ],
+          "createdAt": 10
+        }
+      ],
+      "settlements": [
+        {
+          "id": "s1",
+          "from": "b",
+          "to": "a",
+          "amount": 500,
+          "status": "confirmed"
+        },
+        {
+          "id": "s2",
+          "from": "b",
+          "to": "a",
+          "amount": 100,
+          "status": "claimed"
+        }
+      ],
+      "expected": {
+        "balances": {
+          "a": {
+            "paid": 1000,
+            "fairShare": 500,
+            "sent": 0,
+            "received": 500,
+            "net": 0
+          },
+          "b": {
+            "paid": 0,
+            "fairShare": 500,
+            "sent": 500,
+            "received": 0,
+            "net": 0
+          }
+        },
+        "lines": [],
+        "canClose": false
+      }
+    },
+    {
+      "name": "removed member, split between others: their share moves to the other participants of each expense",
+      "members": [
+        {
+          "uid": "a",
+          "joinedAt": 1
+        },
+        {
+          "uid": "b",
+          "joinedAt": 2
+        },
+        {
+          "uid": "c",
+          "joinedAt": 3
+        },
+        {
+          "uid": "d",
+          "joinedAt": 4,
+          "removal": {
+            "at": 50,
+            "mode": "split_between_others"
+          }
+        }
+      ],
+      "expenses": [
+        {
+          "id": "e1",
+          "paidBy": "a",
+          "amount": 3000,
+          "participants": [
+            "a",
+            "b",
+            "c",
+            "d"
+          ],
+          "createdAt": 10
+        },
+        {
+          "id": "e2",
+          "paidBy": "b",
+          "amount": 900,
+          "participants": [
+            "b",
+            "c",
+            "d"
+          ],
+          "createdAt": 11
+        }
+      ],
+      "settlements": [],
+      "expected": {
+        "balances": {
+          "a": {
+            "paid": 3000,
+            "fairShare": 1000,
+            "sent": 0,
+            "received": 0,
+            "net": 2000
+          },
+          "b": {
+            "paid": 900,
+            "fairShare": 1450,
+            "sent": 0,
+            "received": 0,
+            "net": -550
+          },
+          "c": {
+            "paid": 0,
+            "fairShare": 1450,
+            "sent": 0,
+            "received": 0,
+            "net": -1450
+          },
+          "d": {
+            "paid": 0,
+            "fairShare": 0,
+            "sent": 0,
+            "received": 0,
+            "net": 0
+          }
+        },
+        "lines": [
+          {
+            "from": "c",
+            "to": "a",
+            "amount": 1450
+          },
+          {
+            "from": "b",
+            "to": "a",
+            "amount": 550
+          }
+        ],
+        "canClose": false
+      }
+    },
+    {
+      "name": "redistribution re-splits with the same rounding rule",
+      "members": [
+        {
+          "uid": "a",
+          "joinedAt": 1
+        },
+        {
+          "uid": "b",
+          "joinedAt": 2
+        },
+        {
+          "uid": "c",
+          "joinedAt": 3
+        },
+        {
+          "uid": "d",
+          "joinedAt": 4,
+          "removal": {
+            "at": 50,
+            "mode": "split_between_others"
+          }
+        }
+      ],
+      "expenses": [
+        {
+          "id": "exp-3",
+          "paidBy": "a",
+          "amount": 5,
+          "participants": [
+            "a",
+            "b",
+            "c",
+            "d"
+          ],
+          "createdAt": 10
+        }
+      ],
+      "settlements": [],
+      "expected": {
+        "balances": {
+          "a": {
+            "paid": 5,
+            "fairShare": 2,
+            "sent": 0,
+            "received": 0,
+            "net": 3
+          },
+          "b": {
+            "paid": 0,
+            "fairShare": 1,
+            "sent": 0,
+            "received": 0,
+            "net": -1
+          },
+          "c": {
+            "paid": 0,
+            "fairShare": 2,
+            "sent": 0,
+            "received": 0,
+            "net": -2
+          },
+          "d": {
+            "paid": 0,
+            "fairShare": 0,
+            "sent": 0,
+            "received": 0,
+            "net": 0
+          }
+        },
+        "lines": [
+          {
+            "from": "c",
+            "to": "a",
+            "amount": 2
+          },
+          {
+            "from": "b",
+            "to": "a",
+            "amount": 1
+          }
+        ],
+        "canClose": false
+      }
+    },
+    {
+      "name": "PROPOSED: an expense shared only by the removed member keeps its share on them",
+      "members": [
+        {
+          "uid": "a",
+          "joinedAt": 1
+        },
+        {
+          "uid": "b",
+          "joinedAt": 2
+        },
+        {
+          "uid": "d",
+          "joinedAt": 3,
+          "removal": {
+            "at": 50,
+            "mode": "split_between_others"
+          }
+        }
+      ],
+      "expenses": [
+        {
+          "id": "e1",
+          "paidBy": "a",
+          "amount": 500,
+          "participants": [
+            "d"
+          ],
+          "createdAt": 10
+        },
+        {
+          "id": "e2",
+          "paidBy": "a",
+          "amount": 300,
+          "participants": [
+            "b",
+            "d"
+          ],
+          "createdAt": 11
+        }
+      ],
+      "settlements": [],
+      "expected": {
+        "balances": {
+          "a": {
+            "paid": 800,
+            "fairShare": 0,
+            "sent": 0,
+            "received": 0,
+            "net": 800
+          },
+          "b": {
+            "paid": 0,
+            "fairShare": 300,
+            "sent": 0,
+            "received": 0,
+            "net": -300
+          },
+          "d": {
+            "paid": 0,
+            "fairShare": 500,
+            "sent": 0,
+            "received": 0,
+            "net": -500
+          }
+        },
+        "lines": [
+          {
+            "from": "d",
+            "to": "a",
+            "amount": 500
+          },
+          {
+            "from": "b",
+            "to": "a",
+            "amount": 300
+          }
+        ],
+        "canClose": false
+      }
+    },
+    {
+      "name": "removed member who is owed: shares stay, others pay them back (debtor ties by join order)",
+      "members": [
+        {
+          "uid": "a",
+          "joinedAt": 1
+        },
+        {
+          "uid": "b",
+          "joinedAt": 2
+        },
+        {
+          "uid": "c",
+          "joinedAt": 3
+        },
+        {
+          "uid": "d",
+          "joinedAt": 4,
+          "removal": {
+            "at": 50,
+            "mode": "pay_back_through_settlements"
+          }
+        }
+      ],
+      "expenses": [
+        {
+          "id": "e1",
+          "paidBy": "d",
+          "amount": 4000,
+          "participants": [
+            "a",
+            "b",
+            "c",
+            "d"
+          ],
+          "createdAt": 10
+        }
+      ],
+      "settlements": [],
+      "expected": {
+        "balances": {
+          "a": {
+            "paid": 0,
+            "fairShare": 1000,
+            "sent": 0,
+            "received": 0,
+            "net": -1000
+          },
+          "b": {
+            "paid": 0,
+            "fairShare": 1000,
+            "sent": 0,
+            "received": 0,
+            "net": -1000
+          },
+          "c": {
+            "paid": 0,
+            "fairShare": 1000,
+            "sent": 0,
+            "received": 0,
+            "net": -1000
+          },
+          "d": {
+            "paid": 4000,
+            "fairShare": 1000,
+            "sent": 0,
+            "received": 0,
+            "net": 3000
+          }
+        },
+        "lines": [
+          {
+            "from": "a",
+            "to": "d",
+            "amount": 1000
+          },
+          {
+            "from": "b",
+            "to": "d",
+            "amount": 1000
+          },
+          {
+            "from": "c",
+            "to": "d",
+            "amount": 1000
+          }
+        ],
+        "canClose": false
+      }
+    },
+    {
+      "name": "removed member settled outside the app: their lines are recorded as force-settled",
+      "members": [
+        {
+          "uid": "a",
+          "joinedAt": 1
+        },
+        {
+          "uid": "b",
+          "joinedAt": 2
+        },
+        {
+          "uid": "c",
+          "joinedAt": 3
+        },
+        {
+          "uid": "d",
+          "joinedAt": 4,
+          "removal": {
+            "at": 50,
+            "mode": "settled_outside"
+          }
+        }
+      ],
+      "expenses": [
+        {
+          "id": "e1",
+          "paidBy": "a",
+          "amount": 4000,
+          "participants": [
+            "a",
+            "b",
+            "c",
+            "d"
+          ],
+          "createdAt": 10
+        }
+      ],
+      "settlements": [
+        {
+          "id": "r1",
+          "from": "d",
+          "to": "a",
+          "amount": 1000,
+          "status": "force_settled"
+        }
+      ],
+      "expected": {
+        "balances": {
+          "a": {
+            "paid": 4000,
+            "fairShare": 1000,
+            "sent": 0,
+            "received": 1000,
+            "net": 2000
+          },
+          "b": {
+            "paid": 0,
+            "fairShare": 1000,
+            "sent": 0,
+            "received": 0,
+            "net": -1000
+          },
+          "c": {
+            "paid": 0,
+            "fairShare": 1000,
+            "sent": 0,
+            "received": 0,
+            "net": -1000
+          },
+          "d": {
+            "paid": 0,
+            "fairShare": 1000,
+            "sent": 1000,
+            "received": 0,
+            "net": 0
+          }
+        },
+        "lines": [
+          {
+            "from": "b",
+            "to": "a",
+            "amount": 1000
+          },
+          {
+            "from": "c",
+            "to": "a",
+            "amount": 1000
+          }
+        ],
+        "canClose": false
+      }
+    },
+    {
+      "name": "creditors tied: the earlier joiner is paid first; payer need not share the expense",
+      "members": [
+        {
+          "uid": "a",
+          "joinedAt": 1
+        },
+        {
+          "uid": "b",
+          "joinedAt": 2
+        },
+        {
+          "uid": "c",
+          "joinedAt": 3
+        }
+      ],
+      "expenses": [
+        {
+          "id": "e1",
+          "paidBy": "a",
+          "amount": 2000,
+          "participants": [
+            "c"
+          ],
+          "createdAt": 10
+        },
+        {
+          "id": "e2",
+          "paidBy": "b",
+          "amount": 2000,
+          "participants": [
+            "c"
+          ],
+          "createdAt": 11
+        }
+      ],
+      "settlements": [],
+      "expected": {
+        "balances": {
+          "a": {
+            "paid": 2000,
+            "fairShare": 0,
+            "sent": 0,
+            "received": 0,
+            "net": 2000
+          },
+          "b": {
+            "paid": 2000,
+            "fairShare": 0,
+            "sent": 0,
+            "received": 0,
+            "net": 2000
+          },
+          "c": {
+            "paid": 0,
+            "fairShare": 4000,
+            "sent": 0,
+            "received": 0,
+            "net": -4000
+          }
+        },
+        "lines": [
+          {
+            "from": "c",
+            "to": "a",
+            "amount": 2000
+          },
+          {
+            "from": "c",
+            "to": "b",
+            "amount": 2000
+          }
+        ],
+        "canClose": false
+      }
+    },
+    {
+      "name": "same join time is ordered by uid; member list order does not matter",
+      "members": [
+        {
+          "uid": "x",
+          "joinedAt": 5
+        },
+        {
+          "uid": "m",
+          "joinedAt": 5
+        },
+        {
+          "uid": "p",
+          "joinedAt": 1
+        }
+      ],
+      "expenses": [
+        {
+          "id": "e1",
+          "paidBy": "p",
+          "amount": 2000,
+          "participants": [
+            "x",
+            "m"
+          ],
+          "createdAt": 10
+        }
+      ],
+      "settlements": [],
+      "expected": {
+        "balances": {
+          "p": {
+            "paid": 2000,
+            "fairShare": 0,
+            "sent": 0,
+            "received": 0,
+            "net": 2000
+          },
+          "m": {
+            "paid": 0,
+            "fairShare": 1000,
+            "sent": 0,
+            "received": 0,
+            "net": -1000
+          },
+          "x": {
+            "paid": 0,
+            "fairShare": 1000,
+            "sent": 0,
+            "received": 0,
+            "net": -1000
+          }
+        },
+        "lines": [
+          {
+            "from": "m",
+            "to": "p",
+            "amount": 1000
+          },
+          {
+            "from": "x",
+            "to": "p",
+            "amount": 1000
+          }
+        ],
+        "canClose": false
+      }
+    },
+    {
+      "name": "uneven split inside a trip",
+      "members": [
+        {
+          "uid": "a",
+          "joinedAt": 1
+        },
+        {
+          "uid": "b",
+          "joinedAt": 2
+        },
+        {
+          "uid": "c",
+          "joinedAt": 3
+        }
+      ],
+      "expenses": [
+        {
+          "id": "exp-1",
+          "paidBy": "c",
+          "amount": 10000,
+          "participants": [
+            "a",
+            "b",
+            "c"
+          ],
+          "createdAt": 10
+        }
+      ],
+      "settlements": [],
+      "expected": {
+        "balances": {
+          "a": {
+            "paid": 0,
+            "fairShare": 3334,
+            "sent": 0,
+            "received": 0,
+            "net": -3334
+          },
+          "b": {
+            "paid": 0,
+            "fairShare": 3333,
+            "sent": 0,
+            "received": 0,
+            "net": -3333
+          },
+          "c": {
+            "paid": 10000,
+            "fairShare": 3333,
+            "sent": 0,
+            "received": 0,
+            "net": 6667
+          }
+        },
+        "lines": [
+          {
+            "from": "a",
+            "to": "c",
+            "amount": 3334
+          },
+          {
+            "from": "b",
+            "to": "c",
+            "amount": 3333
+          }
+        ],
+        "canClose": false
+      }
+    },
+    {
+      "name": "no expenses: everyone is square and the trip can close",
+      "members": [
+        {
+          "uid": "a",
+          "joinedAt": 1
+        },
+        {
+          "uid": "b",
+          "joinedAt": 2
+        }
+      ],
+      "expenses": [],
+      "settlements": [],
+      "expected": {
+        "balances": {
+          "a": {
+            "paid": 0,
+            "fairShare": 0,
+            "sent": 0,
+            "received": 0,
+            "net": 0
+          },
+          "b": {
+            "paid": 0,
+            "fairShare": 0,
+            "sent": 0,
+            "received": 0,
+            "net": 0
+          }
+        },
+        "lines": [],
+        "canClose": true
+      }
+    }
+  ],
+  "invalidExpenses": [
+    {
+      "name": "zero amount",
+      "members": [
+        {
+          "uid": "a",
+          "joinedAt": 1
+        },
+        {
+          "uid": "b",
+          "joinedAt": 5
+        },
+        {
+          "uid": "r",
+          "joinedAt": 2,
+          "removal": {
+            "at": 9,
+            "mode": "settled_outside"
+          }
+        }
+      ],
+      "expense": {
+        "id": "n1",
+        "paidBy": "a",
+        "amount": 0,
+        "participants": [
+          "a"
+        ],
+        "createdAt": 6
+      },
+      "problem": "non_positive_amount"
+    },
+    {
+      "name": "no participants",
+      "members": [
+        {
+          "uid": "a",
+          "joinedAt": 1
+        },
+        {
+          "uid": "b",
+          "joinedAt": 5
+        },
+        {
+          "uid": "r",
+          "joinedAt": 2,
+          "removal": {
+            "at": 9,
+            "mode": "settled_outside"
+          }
+        }
+      ],
+      "expense": {
+        "id": "n1",
+        "paidBy": "a",
+        "amount": 100,
+        "participants": [],
+        "createdAt": 6
+      },
+      "problem": "no_participants"
+    },
+    {
+      "name": "same participant twice",
+      "members": [
+        {
+          "uid": "a",
+          "joinedAt": 1
+        },
+        {
+          "uid": "b",
+          "joinedAt": 5
+        },
+        {
+          "uid": "r",
+          "joinedAt": 2,
+          "removal": {
+            "at": 9,
+            "mode": "settled_outside"
+          }
+        }
+      ],
+      "expense": {
+        "id": "n1",
+        "paidBy": "a",
+        "amount": 100,
+        "participants": [
+          "a",
+          "a"
+        ],
+        "createdAt": 6
+      },
+      "problem": "duplicate_participant"
+    },
+    {
+      "name": "payer is not a member",
+      "members": [
+        {
+          "uid": "a",
+          "joinedAt": 1
+        },
+        {
+          "uid": "b",
+          "joinedAt": 5
+        },
+        {
+          "uid": "r",
+          "joinedAt": 2,
+          "removal": {
+            "at": 9,
+            "mode": "settled_outside"
+          }
+        }
+      ],
+      "expense": {
+        "id": "n1",
+        "paidBy": "zz",
+        "amount": 100,
+        "participants": [
+          "a"
+        ],
+        "createdAt": 6
+      },
+      "problem": "payer_not_member"
+    },
+    {
+      "name": "participant is not a member",
+      "members": [
+        {
+          "uid": "a",
+          "joinedAt": 1
+        },
+        {
+          "uid": "b",
+          "joinedAt": 5
+        },
+        {
+          "uid": "r",
+          "joinedAt": 2,
+          "removal": {
+            "at": 9,
+            "mode": "settled_outside"
+          }
+        }
+      ],
+      "expense": {
+        "id": "n1",
+        "paidBy": "a",
+        "amount": 100,
+        "participants": [
+          "a",
+          "zz"
+        ],
+        "createdAt": 6
+      },
+      "problem": "participant_not_member"
+    },
+    {
+      "name": "late joiner on an older expense",
+      "members": [
+        {
+          "uid": "a",
+          "joinedAt": 1
+        },
+        {
+          "uid": "b",
+          "joinedAt": 5
+        },
+        {
+          "uid": "r",
+          "joinedAt": 2,
+          "removal": {
+            "at": 9,
+            "mode": "settled_outside"
+          }
+        }
+      ],
+      "expense": {
+        "id": "n1",
+        "paidBy": "a",
+        "amount": 100,
+        "participants": [
+          "a",
+          "b"
+        ],
+        "createdAt": 4
+      },
+      "problem": "participant_joined_later"
+    },
+    {
+      "name": "removed member included",
+      "members": [
+        {
+          "uid": "a",
+          "joinedAt": 1
+        },
+        {
+          "uid": "b",
+          "joinedAt": 5
+        },
+        {
+          "uid": "r",
+          "joinedAt": 2,
+          "removal": {
+            "at": 9,
+            "mode": "settled_outside"
+          }
+        }
+      ],
+      "expense": {
+        "id": "n1",
+        "paidBy": "a",
+        "amount": 100,
+        "participants": [
+          "a",
+          "r"
+        ],
+        "createdAt": 10
+      },
+      "problem": "member_removed"
+    },
+    {
+      "name": "removed member paying",
+      "members": [
+        {
+          "uid": "a",
+          "joinedAt": 1
+        },
+        {
+          "uid": "b",
+          "joinedAt": 5
+        },
+        {
+          "uid": "r",
+          "joinedAt": 2,
+          "removal": {
+            "at": 9,
+            "mode": "settled_outside"
+          }
+        }
+      ],
+      "expense": {
+        "id": "n1",
+        "paidBy": "r",
+        "amount": 100,
+        "participants": [
+          "a"
+        ],
+        "createdAt": 10
+      },
+      "problem": "member_removed"
+    },
+    {
+      "name": "valid: joined at the same moment counts",
+      "members": [
+        {
+          "uid": "a",
+          "joinedAt": 1
+        },
+        {
+          "uid": "b",
+          "joinedAt": 5
+        },
+        {
+          "uid": "r",
+          "joinedAt": 2,
+          "removal": {
+            "at": 9,
+            "mode": "settled_outside"
+          }
+        }
+      ],
+      "expense": {
+        "id": "n1",
+        "paidBy": "a",
+        "amount": 100,
+        "participants": [
+          "a",
+          "b"
+        ],
+        "createdAt": 5
+      },
+      "problem": null
+    }
+  ]
+}

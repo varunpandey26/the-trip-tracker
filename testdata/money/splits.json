@@ -1,0 +1,65 @@
+{
+  "schemaVersion": 1,
+  "cases": [
+    {
+      "name": "100.00 among 3 (the docs example)",
+      "expenseId": "exp-1", "amount": 10000,
+      "participants": [{ "uid": "a", "joinedAt": 1 }, { "uid": "b", "joinedAt": 2 }, { "uid": "c", "joinedAt": 3 }],
+      "expected": { "a": 3334, "b": 3333, "c": 3333 }
+    },
+    {
+      "name": "1 paisa among 3",
+      "expenseId": "exp-2", "amount": 1,
+      "participants": [{ "uid": "a", "joinedAt": 1 }, { "uid": "b", "joinedAt": 2 }, { "uid": "c", "joinedAt": 3 }],
+      "expected": { "a": 0, "b": 1, "c": 0 }
+    },
+    {
+      "name": "5 among 3, extra units wrap round to the start",
+      "expenseId": "exp-3", "amount": 5,
+      "participants": [{ "uid": "a", "joinedAt": 1 }, { "uid": "b", "joinedAt": 2 }, { "uid": "c", "joinedAt": 3 }],
+      "expected": { "a": 2, "b": 1, "c": 2 }
+    },
+    {
+      "name": "even split has no remainder",
+      "expenseId": "exp-4", "amount": 9000,
+      "participants": [{ "uid": "a", "joinedAt": 1 }, { "uid": "b", "joinedAt": 2 }, { "uid": "c", "joinedAt": 3 }],
+      "expected": { "a": 3000, "b": 3000, "c": 3000 }
+    },
+    {
+      "name": "one participant takes it all",
+      "expenseId": "exp-5", "amount": 777,
+      "participants": [{ "uid": "a", "joinedAt": 1 }],
+      "expected": { "a": 777 }
+    },
+    {
+      "name": "same join time is ordered by uid",
+      "expenseId": "tie-1", "amount": 10,
+      "participants": [{ "uid": "z", "joinedAt": 1 }, { "uid": "y", "joinedAt": 1 }, { "uid": "x", "joinedAt": 2 }],
+      "expected": { "x": 4, "y": 3, "z": 3 }
+    },
+    {
+      "name": "participants given out of order get the same result",
+      "expenseId": "exp-1", "amount": 10000,
+      "participants": [{ "uid": "c", "joinedAt": 3 }, { "uid": "a", "joinedAt": 1 }, { "uid": "b", "joinedAt": 2 }],
+      "expected": { "a": 3334, "b": 3333, "c": 3333 }
+    },
+    {
+      "name": "seven among four",
+      "expenseId": "trip/expense-42", "amount": 7,
+      "participants": [{ "uid": "a", "joinedAt": 1 }, { "uid": "b", "joinedAt": 2 }, { "uid": "c", "joinedAt": 3 }, { "uid": "d", "joinedAt": 4 }],
+      "expected": { "a": 2, "b": 1, "c": 2, "d": 2 }
+    },
+    {
+      "name": "non-ASCII expense id is hashed as UTF-8",
+      "expenseId": "chai-☕-1", "amount": 1001,
+      "participants": [{ "uid": "a", "joinedAt": 1 }, { "uid": "b", "joinedAt": 2 }, { "uid": "c", "joinedAt": 3 }, { "uid": "d", "joinedAt": 4 }, { "uid": "e", "joinedAt": 5 }],
+      "expected": { "a": 200, "b": 200, "c": 200, "d": 201, "e": 200 }
+    }
+  ],
+  "rejected": [
+    { "name": "zero amount", "expenseId": "bad-1", "amount": 0, "participants": [{ "uid": "a", "joinedAt": 1 }] },
+    { "name": "negative amount", "expenseId": "bad-2", "amount": -500, "participants": [{ "uid": "a", "joinedAt": 1 }] },
+    { "name": "no participants", "expenseId": "bad-3", "amount": 500, "participants": [] },
+    { "name": "same participant twice", "expenseId": "bad-4", "amount": 500, "participants": [{ "uid": "a", "joinedAt": 1 }, { "uid": "a", "joinedAt": 1 }] }
+  ]
+}

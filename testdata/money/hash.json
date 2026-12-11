@@ -1,0 +1,9 @@
+{
+  "schemaVersion": 1,
+  "cases": [
+    { "text": "", "fnv1a32": 2166136261, "note": "published reference: 0x811c9dc5" },
+    { "text": "a", "fnv1a32": 3826002220, "note": "published reference: 0xe40c292c" },
+    { "text": "foobar", "fnv1a32": 3214735720, "note": "published reference: 0xbf9cf968" },
+    { "text": "exp-1", "fnv1a32": 1034934954 }
+  ]
+}

@@ -1,0 +1,99 @@
+{
+  "schemaVersion": 1,
+  "percentages": [
+    {
+      "name": "the docs example: 25,000 among 5",
+      "budget": 2500000,
+      "members": [{ "uid": "a", "joinedAt": 1 }, { "uid": "b", "joinedAt": 2 }, { "uid": "c", "joinedAt": 3 }, { "uid": "d", "joinedAt": 4 }, { "uid": "e", "joinedAt": 5 }],
+      "paid": { "a": 1000000, "b": 1000000, "c": 500000, "d": 0, "e": 0 },
+      "expected": {
+        "share": 500000, "groupPercent": 100,
+        "personPercent": { "a": 200, "b": 200, "c": 100, "d": 0, "e": 0 }
+      }
+    },
+    {
+      "name": "a sixth member joins: share recomputes (rounded down for display), percentages stay exact",
+      "budget": 2500000,
+      "members": [{ "uid": "a", "joinedAt": 1 }, { "uid": "b", "joinedAt": 2 }, { "uid": "c", "joinedAt": 3 }, { "uid": "d", "joinedAt": 4 }, { "uid": "e", "joinedAt": 5 }, { "uid": "f", "joinedAt": 6 }],
+      "paid": { "a": 500000, "b": 0, "c": 0, "d": 0, "e": 0, "f": 0 },
+      "expected": {
+        "share": 416666, "groupPercent": 20,
+        "personPercent": { "a": 120, "b": 0, "c": 0, "d": 0, "e": 0, "f": 0 }
+      }
+    },
+    {
+      "name": "removed members are not counted",
+      "budget": 1000000,
+      "members": [{ "uid": "a", "joinedAt": 1 }, { "uid": "b", "joinedAt": 2 }, { "uid": "r", "joinedAt": 3, "removal": { "at": 9, "mode": "settled_outside" } }],
+      "paid": { "a": 500000, "b": 0, "r": 300000 },
+      "expected": {
+        "share": 500000, "groupPercent": 80,
+        "personPercent": { "a": 100, "b": 0 }
+      }
+    },
+    {
+      "name": "percentages round down",
+      "budget": 5000000,
+      "members": [{ "uid": "a", "joinedAt": 1 }],
+      "paid": { "a": 4020000 },
+      "expected": { "share": 5000000, "groupPercent": 80, "personPercent": { "a": 80 } }
+    },
+    {
+      "name": "no budget: no percentages",
+      "budget": 0,
+      "members": [{ "uid": "a", "joinedAt": 1 }],
+      "paid": { "a": 1000 },
+      "expected": { "share": 0, "groupPercent": null, "personPercent": { "a": null } }
+    }
+  ],
+  "alerts": [
+    {
+      "name": "crossing 80% for the group and 80% + 100% for one person",
+      "budget": 5000000,
+      "members": [{ "uid": "a", "joinedAt": 1 }, { "uid": "b", "joinedAt": 2 }],
+      "paid": { "a": 4020000, "b": 0 },
+      "alreadyFired": [],
+      "expectedDue": ["group:80", "person:a:80", "person:a:100"]
+    },
+    {
+      "name": "each threshold fires only once until the budget changes",
+      "budget": 5000000,
+      "members": [{ "uid": "a", "joinedAt": 1 }, { "uid": "b", "joinedAt": 2 }],
+      "paid": { "a": 4020000, "b": 0 },
+      "alreadyFired": ["group:80", "person:a:80", "person:a:100"],
+      "expectedDue": []
+    },
+    {
+      "name": "exactly 100% counts as reached",
+      "budget": 5000000,
+      "members": [{ "uid": "a", "joinedAt": 1 }, { "uid": "b", "joinedAt": 2 }],
+      "paid": { "a": 2500000, "b": 2500000 },
+      "alreadyFired": ["group:80"],
+      "expectedDue": ["group:100", "person:a:80", "person:a:100", "person:b:80", "person:b:100"]
+    },
+    {
+      "name": "just under 80% is not due",
+      "budget": 1000000,
+      "members": [{ "uid": "a", "joinedAt": 1 }],
+      "paid": { "a": 799999 },
+      "alreadyFired": [],
+      "expectedDue": []
+    },
+    {
+      "name": "removed members get no personal alerts and are not counted in the share",
+      "budget": 1000000,
+      "members": [{ "uid": "a", "joinedAt": 1 }, { "uid": "b", "joinedAt": 2 }, { "uid": "r", "joinedAt": 3, "removal": { "at": 9, "mode": "settled_outside" } }],
+      "paid": { "a": 400000, "b": 0, "r": 900000 },
+      "alreadyFired": [],
+      "expectedDue": ["group:80", "group:100", "person:a:80"]
+    },
+    {
+      "name": "no budget: no alerts",
+      "budget": 0,
+      "members": [{ "uid": "a", "joinedAt": 1 }],
+      "paid": { "a": 1000 },
+      "alreadyFired": [],
+      "expectedDue": []
+    }
+  ]
+}

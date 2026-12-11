@@ -1,0 +1,33 @@
+{
+  "schemaVersion": 1,
+  "cases": [
+    {
+      "name": "member who owes: their own line to the creditor",
+      "uid": "d",
+      "members": [{ "uid": "a", "joinedAt": 1 }, { "uid": "b", "joinedAt": 2 }, { "uid": "c", "joinedAt": 3 }, { "uid": "d", "joinedAt": 4 }],
+      "expenses": [{ "id": "e1", "paidBy": "a", "amount": 4000, "participants": ["a", "b", "c", "d"], "createdAt": 10 }],
+      "settlements": [],
+      "expectedLines": [{ "from": "d", "to": "a", "amount": 1000 }]
+    },
+    {
+      "name": "member who is owed: every line paying them",
+      "uid": "d",
+      "members": [{ "uid": "a", "joinedAt": 1 }, { "uid": "b", "joinedAt": 2 }, { "uid": "c", "joinedAt": 3 }, { "uid": "d", "joinedAt": 4 }],
+      "expenses": [{ "id": "e1", "paidBy": "d", "amount": 4000, "participants": ["a", "b", "c", "d"], "createdAt": 10 }],
+      "settlements": [],
+      "expectedLines": [
+        { "from": "a", "to": "d", "amount": 1000 },
+        { "from": "b", "to": "d", "amount": 1000 },
+        { "from": "c", "to": "d", "amount": 1000 }
+      ]
+    },
+    {
+      "name": "member who is already square: nothing to record",
+      "uid": "b",
+      "members": [{ "uid": "a", "joinedAt": 1 }, { "uid": "b", "joinedAt": 2 }],
+      "expenses": [{ "id": "e1", "paidBy": "a", "amount": 1000, "participants": ["a"], "createdAt": 10 }],
+      "settlements": [],
+      "expectedLines": []
+    }
+  ]
+}
