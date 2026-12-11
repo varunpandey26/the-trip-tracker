@@ -144,5 +144,12 @@ The owner built another app ("thenummus") in native Kotlin, found it smooth and 
 108. **Library choices:** Credential Manager → Firebase Auth for sign-in; Google authorization API for Drive; Maps Compose; Fused Location Provider; system photo picker + `Bitmap` compression for receipts; `PdfDocument` for the PDF; Compose `Canvas` for charts; Tabler icons as Android vector drawables (**supersedes 96**); fonts bundled in `res/font`. Custom bottom bar in Compose (**supersedes 98**); theme tokens move to Kotlin `Color.kt` (**supersedes 99**'s file location).
 109. Expected app size about **8 to 12 MB** (Firebase, Maps and Location add to the 4 MB baseline).
 
+## Phase 16 — Kotlin scaffold choices (Dec 2026)
+110. Library versions copied from thenummus (AGP 8.13, Kotlin 2.2.20, Compose BOM 2025.10, Hilt 2.57.2, Gradle 8.14.3) so both apps build with the same toolchain. `hiltViewModel` comes from `hilt-lifecycle-viewmodel-compose` (its new home).
+111. **Icons are Tabler-style Compose `ImageVector`s** in `TripIcons.kt` (the thenummus approach, no icon files or library). Supersedes the "vector drawables" wording in 108.
+112. Window theme uses the platform `Theme.Material` (no AppCompat dependency); Android 12+ launch screen shows the pin on teal.
+113. Placeholder app icon drawn from the brand logo (sand pin, teal circle, orange half, navy dot) with a monochrome version for themed icons. Final artwork is still open item 19.
+114. Theme choice (System / Light / Dark) is saved per phone in `device.json` and also applied to the system night mode on Android 12+, so the launch screen matches.
+
 ## Process rule from the owner
 **Do not implement or create application code until the owner specifically asks.** Discussion and understanding come first. (The owner asked development to start in Oct 2026. Large steps, such as removing the Expo code, still wait for an explicit yes.)

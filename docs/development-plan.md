@@ -72,7 +72,7 @@ The money engine lives in Kotlin (`app/.../domain/money`) and is ported to TypeS
 2. ~~Remove the old Expo code~~ (`app/` Expo project, `shared/money` TypeScript shell, npm workspace files). Done Dec 2026.
 3. Scaffold the Android project as in `tech-stack.md`: Gradle Kotlin DSL, version catalog, `:app` module, Hilt Application, `MainActivity`, `.gitignore` for all secret files, `local.properties` keys read into `BuildConfig`, document how config files are supplied.
 4. `JsonFileStore` + `FileFormats.kt` with round-trip and schema tests; `device.json` for the theme choice.
-5. **Theme system:** light and dark colour tokens exactly as in `brand.md` (colours, category chips, money colours, radii, spacing) in `Color.kt`/`Theme.kt`, Plus Jakarta Sans and Inter in `res/font` with tabular figures for money, System/Light/Dark switching, shared composables (card, pill, orange CTA with navy label, input, bottom sheet, banner), Tabler icons as vector drawables.
+5. **Theme system:** light and dark colour tokens exactly as in `brand.md` (colours, category chips, money colours, radii, spacing) in `Color.kt`/`Theme.kt`, Plus Jakarta Sans and Inter in `res/font` with tabular figures for money, System/Light/Dark switching, shared composables (card, pill, orange CTA with navy label, input, bottom sheet, banner), Tabler-style icons as Compose `ImageVector`s.
 6. Navigation shell with the bottom bar and the raised orange Add button (screens can be placeholders).
 7. Firebase emulator suite configured (Auth, Firestore, Functions, Storage) in `firebase/`.
 
@@ -233,7 +233,7 @@ The money engine lives in Kotlin (`app/.../domain/money`) and is ported to TypeS
 ## Progress
 Update this list as phases complete.
 
-- [ ] Phase 0 — Foundations (restarted for Kotlin, Dec 2026). **Done so far:** docs updated for the Kotlin stack; the earlier Expo shell (Oct 2026) removed; `.gitignore` and `.gitattributes` set for Android and Firebase. **Still to do:** Kotlin scaffold, `JsonFileStore`, theme and navigation shell, owner's Firebase/Google Cloud setup (step by step), Firebase CLI and emulator config, first debug build on the owner's phone.
+- [ ] Phase 0 — Foundations (restarted for Kotlin, Dec 2026). **Done so far:** docs updated for the Kotlin stack; the earlier Expo shell (Oct 2026) removed; `.gitignore` and `.gitattributes` set for Android and Firebase; Kotlin scaffold (tasks 3–6): Gradle project with thenummus's versions, Hilt, `JsonFileStore` + `device.json` with tests, light/dark theme from `brand.md` (Plus Jakarta Sans bundled; Inter pending, open item 29; PROPOSED light tokens, open item 28), shared composables, placeholder screens, bottom bar with the raised Add button, Settings → Appearance (System / Light / Dark, saved), placeholder app icon from the logo. Builds, unit tests and lint pass. **Still to do:** owner's Firebase/Google Cloud setup (step by step), Firebase CLI and emulator config (task 7), first debug build installed on the owner's phone.
 - [ ] Phase 1 — Money engine
 - [ ] Phase 2 — Auth, trips, members
 - [ ] Phase 3 — Expenses and live dashboard

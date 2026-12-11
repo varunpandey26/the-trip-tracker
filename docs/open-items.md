@@ -28,7 +28,7 @@ Things **not yet decided**. Do not invent answers; ask the owner. A recommendati
 ## Design
 16. ~~Dark theme palette~~ — **RESOLVED** (see `brand.md`). Dark versions of the missing screens are being designed together with their light versions.
 17. ~~Undesigned screens~~ — **DESIGNED** in light and dark (see `ui-screens.md`, "Designed in round 2"). **Pending owner review/approval.** Not yet designed: the force-settle confirmation dialog, PDF page 2 (expense list), the per-trip pending-settlements card on the dashboard, and the by-category breakdown on the live dashboard.
-18. ~~Production icon set~~ — **RESOLVED:** Tabler icons (as in the mockups), converted to Android vector drawables.
+18. ~~Production icon set~~ — **RESOLVED:** Tabler-style icons (as in the mockups), built as Compose `ImageVector`s in `TripIcons.kt`.
 19. **Final app icon** artwork and adaptive-icon variants for Android.
 
 ## Technical / setup (deferred by the owner)
@@ -40,6 +40,8 @@ Things **not yet decided**. Do not invent answers; ask the owner. A recommendati
 25. ~~Build plan and order~~ — **RESOLVED:** Phases 0–9 approved (see `development-plan.md`).
 26. **Public repo for release APKs.** Self-update reads GitHub releases without a token, so the APKs must be in a public repo. *Recommendation:* a separate public repo that holds only releases (APK + notes), so this source repo can stay private. Alternative: make this repo public (no secrets are committed).
 27. **Widget contents.** *Proposed:* active trip name, total spent with the budget bar, your balance ("You're owed ₹X" / "You owe ₹X"), and an **Add expense** button; "No active trip" with an Open button otherwise; with several active trips, the one opened last. Confirm or change.
+28. **Light-theme tokens missing from `brand.md`.** The Kotlin theme needed a few light values brand.md does not give; they are marked PROPOSED in `ui/theme/Color.kt`: hairline `#E4DDCF`, card border `#EDE7DA`, muted text `#7A8896`, progress track navy at 14%, and **text on teal `#06222A`** (white on teal `#0E9F8E` is only about 3.3:1, failing contrast, so the dark-theme rule is reused). *Recommendation:* accept and copy into brand.md.
+29. **Inter font file.** Plus Jakarta Sans is bundled (copied from thenummus). Inter is not on this machine, so body text uses the phone's sans-serif for now. *Recommendation:* download the Inter variable font (OFL) from the official Inter / Google Fonts source into `res/font/inter.ttf` with its licence in `docs/licenses/`; needs the owner's OK to download.
 
 ## Process
 - Development has started (Phase 0, restarted for the Kotlin stack in Dec 2026). Follow `development-plan.md`.
