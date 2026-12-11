@@ -12,6 +12,7 @@ build/
 # Node (functions/, firebase/ tests)
 node_modules/
 functions/lib/
+firebase/tests/lib/
 *.tsbuildinfo
 coverage/
 

@@ -1,11 +1,48 @@
 rules_version = '2';
 
-// Locked: nobody can read or write until the real rules are written in Phase 2 (temporary dev rules)
-// and Phase 4 (full rules with emulator tests). See docs/data-model.md, "Security rules intent".
+// Phase 2 rules (docs/data-model.md, "Security rules intent"). Every write goes through Cloud
+// Functions (admin rights, so these rules don't apply to them); phones only read. Phase 3 adds
+// expense writes and Phase 4 completes the rules. Anything not listed here is denied.
 service cloud.firestore {
   match /databases/{database}/documents {
-    match /{document=**} {
-      allow read, write: if false;
+    function signedIn() {
+      return request.auth != null;
     }
+
+    function myMembership(tripId) {
+      return /databases/$(database)/documents/trips/$(tripId)/members/$(request.auth.uid);
+    }
+
+    // A current member: has a member document and was not removed.
+    function isMember(tripId) {
+      return signedIn()
+        && exists(myMembership(tripId))
+        && get(myMembership(tripId)).data.removedAt == null;
+    }
+
+    // Your own profile (nickname). Written by setNickname.
+    match /users/{uid} {
+      allow read: if signedIn() && request.auth.uid == uid;
+    }
+
+    match /trips/{tripId} {
+      allow read: if isMember(tripId);
+
+      match /members/{memberId} {
+        allow read: if isMember(tripId);
+      }
+
+      match /auditLog/{entryId} {
+        allow read: if isMember(tripId);
+      }
+    }
+
+    // The trip list: find your own memberships across all trips (removed ones included, so the
+    // app can show them as removed).
+    match /{path=**}/members/{memberId} {
+      allow read: if signedIn() && resource.data.uid == request.auth.uid;
+    }
+
+    // tripCodes and joinLimits are server-only: no rule, so phones can't read or guess codes.
   }
 }

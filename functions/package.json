@@ -1,0 +1,22 @@
+{
+  "name": "the-trip-tracker-functions",
+  "private": true,
+  "description": "Cloud Functions for The Trip Tracker (see docs/tech-stack.md)",
+  "main": "lib/src/index.js",
+  "engines": {
+    "node": "22"
+  },
+  "scripts": {
+    "build": "tsc",
+    "test": "tsc && node --test lib/test/*.test.js",
+    "deploy": "tsc && firebase deploy --only functions"
+  },
+  "dependencies": {
+    "firebase-admin": "^13.6.0",
+    "firebase-functions": "^7.4.0"
+  },
+  "devDependencies": {
+    "@types/node": "^22.0.0",
+    "typescript": "^5.9.0"
+  }
+}
