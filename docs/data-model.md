@@ -15,7 +15,7 @@ trips/{tripId}                       metadata (see below)
 trips/{tripId}/members/{uid}         membership, role, joinedAt, removedAt, nickname (copy of the profile nickname, updated when it changes, so trip screens need no extra reads), locationOff flag, backedUpAt
 trips/{tripId}/expenses/{expenseId}  expense documents (owner = paidBy)
 trips/{tripId}/settlements/{id}      "I've paid" claims and confirmations
-trips/{tripId}/categories/{id}       custom categories (defaults are built into the app)
+trips/{tripId}/categories/{id}       custom categories (defaults are built into the app): name, colorKey, iconKey, createdBy, createdAt; written only by the addCategory function
 trips/{tripId}/auditLog/{id}         append-only log entries
 trips/{tripId}/summary/current       server-maintained summary document
 tripCodes/{code}                     lookup from code to tripId (for joining)
@@ -27,6 +27,8 @@ tripCodes/{code}                     lookup from code to tripId (for joining)
 
 ### expenses
 - id, paidBy (uid, must equal the writer), amountMinor (integer), categoryId, note, receiptPath(s), participants (uids), perPersonSharesMinor (computed deterministically), createdAtDevice, createdAtServer, location {lat, lng, capturedAt} or `locationNote: "not captured"`, deleted (soft-delete flag), edit history references
+
+Phase 3 shape: `paidBy, amountMinor, categoryId, note, participants, sharesMinor {uid: amount}, createdAt` (server time, decides ordering), `createdAtDevice, updatedAtDevice` (epoch ms), `location {lat, lng, accuracyM, capturedAt}` or null, `locationNote` (`"not captured"` or null), `place` (town name or null), `deleted`. Phones write expenses directly (so it works offline); the rules check the writer, the trip state and the fields. Location and creation time cannot change on edit. Audit entries for expenses are written by a server trigger (`onExpenseWritten`) with the old and new values, so they are trusted and appear once the expense reaches the server.
 
 ### settlements
 - fromUid (debtor), toUid (receiver), amountMinor, status (`claimed` | `confirmed` | `rejected` | `forceSettled`), timestamps, forceSettledBy

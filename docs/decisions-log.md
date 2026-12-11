@@ -174,5 +174,12 @@ The owner built another app ("thenummus") in native Kotlin, found it smooth and 
 130. Firebase BoM stays on 34.x while the project is on Kotlin 2.2 (BoM 35 libraries need Kotlin 2.4).
 131. The two-phone test uses a **second phone** with a second Google account added as an OAuth test user.
 
+## Phase 20 — Phase 3 build (Dec 2026)
+132. **Custom categories** (owner agreed): 6 extra colours and 10 icons (`brand.md`), so at most 6 custom categories per trip. Any member adds one; no rename or delete. Added through a Cloud Function (needs a connection).
+133. Phones write expenses straight to Firestore so adding, editing and deleting work offline; the security rules check the writer, the trip state and the fields (Phase 4 tightens them).
+134. Expense audit entries come from a **server trigger** on the expense document (old and new values), not from the phone.
+135. Location: the fix is taken when the add-expense sheet opens (last known if under 2 minutes, plus a fresh fix if it arrives in time). Saving never waits for it. The town name is looked up while the sheet is open and saved only if it is ready.
+136. Receipts stay out of Phase 3 (they come with Phase 6/7 as planned).
+
 ## Process rule from the owner
 **Do not implement or create application code until the owner specifically asks.** Discussion and understanding come first. (The owner asked development to start in Oct 2026. Large steps, such as removing the Expo code, still wait for an explicit yes.)

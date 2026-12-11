@@ -17,7 +17,7 @@ Only members who had already joined when the expense is created can be included;
 
 ## Categories
 - **Default categories:** Fuel, Food, Stay, Fun (recreational activities), Transport, Other. Each has a fixed colour and icon (see `brand.md`).
-- **Custom categories:** any member can add one. It is sent automatically to all members of the trip. Colours and icons already used by another category are not offered as options when creating a custom category.
+- **Custom categories:** any member can add one. It is sent automatically to all members of the trip. Colours and icons already used by another category are not offered as options when creating a custom category. Up to 6 per trip (one per custom colour in `brand.md`), names up to 20 characters and not repeating another category. A category cannot be renamed or deleted once added (expenses may use it). Adding one needs a connection (it goes through the server, which checks that the colour, icon and name are free); adding expenses still works offline.
 
 ## Editing and deleting
 - A member can edit or delete **only their own** expenses (each member writes only their own node).

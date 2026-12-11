@@ -56,7 +56,16 @@ Secondary text colour used in mockups: `#5B6B7B`.
 | Transport | road | `#DCEBFA` | `#0C447C` |
 | Other | dots | `#E8E6DF` | `#444441` |
 
-Custom categories get colours/icons **not already used** by another category.
+Custom categories get colours/icons **not already used** by another category (decided Dec 2026): a trip can have up to **6 custom categories**, one per colour below, and each picks one of **10 icons** (Tabler names): shopping-bag, coffee, gift, first-aid-kit, camera, plane, shirt, glass (drink), parking, sparkles.
+
+| Custom colour | Light chip / text / pin | Dark chip / text / pin |
+|---|---|---|
+| Green | `#DDF1E4` / `#1E5E37` / `#2E9B5A` | `#163626` / `#B4E5C6` / `#4CC27E` |
+| Brown | `#EFE3D6` / `#5C3D1E` / `#8C6239` | `#33261A` / `#E3CDB5` / `#B98A5E` |
+| Cyan | `#D6F0F5` / `#0F5866` / `#1D93A8` | `#123540` / `#ADE3EE` / `#3FB6CC` |
+| Lime | `#EEF4CF` / `#4D5A0F` / `#8A9B1E` | `#2E3312` / `#DCE7A3` / `#B3C53A` |
+| Violet | `#F3DDF7` / `#5F2468` / `#9C3FAE` | `#33193A` / `#E6C2EE` / `#C06FD2` |
+| Slate | `#E1E6EE` / `#2E3D52` / `#5B6F8C` | `#222C3A` / `#C9D3E2` / `#8FA3BF` |
 
 Light-theme pin colours for Transport and Other were not specified in the first mockups; the app uses `#378ADD` (Transport) and `#888780` (Other), taken from the same blue and grey ramps. Implemented in `app/src/main/java/com/thetriptracker/app/ui/theme/Color.kt`, which mirrors this file; if the two ever disagree, fix `Color.kt` to match `brand.md`.
 
