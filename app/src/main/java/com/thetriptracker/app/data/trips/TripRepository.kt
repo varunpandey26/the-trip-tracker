@@ -129,6 +129,7 @@ class TripRepository(
         adminUid = getString("adminUid").orEmpty(),
         joiningOpen = getBoolean("joiningOpen") ?: false,
         createdAt = millis("createdAt"),
+        joinedCount = (get("joinOrder") as? List<*>)?.size ?: 0,
     )
 
     private fun DocumentSnapshot.toMember() = TripMember(

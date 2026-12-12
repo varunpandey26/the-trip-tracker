@@ -26,6 +26,11 @@ data class NewExpense(
     val sharesMinor: Map<String, Long>,
     val location: GeoFix?,
     val place: String?,
+    /**
+     * How many people had joined when the expense was made. The server uses it so later joiners
+     * can never be added to this expense (firebase/firestore.rules).
+     */
+    val joinSeq: Int,
 )
 
 /** What an edit may change. Where, when and who paid stay as they were (docs/location.md). */
@@ -109,6 +114,7 @@ class ExpenseRepository(private val db: FirebaseFirestore, private val clock: Cl
             "locationNote" to if (expense.location == null) LOCATION_NOT_CAPTURED else null,
             "place" to expense.place,
             "deleted" to false,
+            "joinSeq" to expense.joinSeq,
         )
         // Not awaited: the task finishes only when the server confirms, which may be much later.
         db.document("trips/$tripId/expenses/${expense.id}").set(data).addOnFailureListener { Log.w(TAG, "Expense rejected", it) }

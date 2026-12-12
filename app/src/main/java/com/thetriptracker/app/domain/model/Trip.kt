@@ -28,6 +28,8 @@ data class TripInfo(
     val joiningOpen: Boolean,
     /** Epoch millis; null until the server time arrives. */
     val createdAt: Long?,
+    /** How many people have ever joined (removed ones included); new expenses record it as joinSeq. */
+    val joinedCount: Int = 0,
 )
 
 data class TripMember(

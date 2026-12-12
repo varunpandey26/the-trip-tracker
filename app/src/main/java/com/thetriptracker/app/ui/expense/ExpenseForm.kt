@@ -176,6 +176,8 @@ class ExpenseFormViewModel @Inject constructor(
                     sharesMinor = EqualSplit.split(id, amount, chosen.map { it.toMoney() }),
                     location = fix,
                     place = if (fix != null) f.place else null,
+                    // Every member document is one join, so this is never behind the trip document.
+                    joinSeq = maxOf(trip.joinedCount, members.size),
                 ),
             )
         } else {
