@@ -29,7 +29,8 @@ service cloud.firestore {
     // can never be put on it (docs/trip-lifecycle.md, "Joining").
     function validExpense(d) {
       return d.keys().hasOnly(['paidBy', 'amountMinor', 'categoryId', 'note', 'participants', 'sharesMinor',
-            'createdAt', 'createdAtDevice', 'updatedAtDevice', 'location', 'locationNote', 'place', 'deleted', 'joinSeq'])
+            'createdAt', 'createdAtDevice', 'updatedAtDevice', 'location', 'locationNote', 'place', 'deleted', 'joinSeq',
+            'receipt'])
         && d.keys().hasAll(['paidBy', 'amountMinor', 'categoryId', 'note', 'participants', 'sharesMinor',
             'createdAt', 'createdAtDevice', 'updatedAtDevice', 'location', 'locationNote', 'place', 'deleted', 'joinSeq'])
         && d.amountMinor is int && d.amountMinor > 0 && d.amountMinor <= 100000000000000
@@ -45,7 +46,9 @@ service cloud.firestore {
         && (d.locationNote == null || d.locationNote == 'not captured')
         && (d.place == null || (d.place is string && d.place.size() <= 80))
         && d.deleted is bool
-        && d.joinSeq is int && d.joinSeq >= 1;
+        && d.joinSeq is int && d.joinSeq >= 1
+        // Optional receipt photo, uploaded later to Storage under the same name (storage.rules).
+        && d.get('receipt', null) in [null, 'receipt.jpg'];
     }
 
     // People who had joined by the time an expense with this joinSeq was made.
@@ -108,6 +111,8 @@ service cloud.firestore {
           && validExpense(request.resource.data)
           && request.resource.data.diff(resource.data).unchangedKeys().hasAll(
                ['paidBy', 'createdAt', 'createdAtDevice', 'location', 'locationNote', 'place', 'joinSeq'])
+          // Adding a receipt to an existing expense comes with the full receipt features (Phase 7).
+          && request.resource.data.get('receipt', null) == resource.data.get('receipt', null)
           // Someone added on edit must be a current member who had joined when the expense was made.
           && request.resource.data.participants.toSet().difference(resource.data.participants.toSet())
                .hasOnly(trip(tripId).memberUids)

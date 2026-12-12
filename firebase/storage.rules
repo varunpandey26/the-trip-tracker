@@ -2,13 +2,18 @@ rules_version = '2';
 
 // Receipt photos (docs/data-model.md, docs/firebase-and-costing.md): one folder per expense,
 // trips/{tripId}/receipts/{expenseId}/{file}. Members of the trip may look at them; only the
-// person who paid may add or replace one, while the trip is active. Photos are compressed on the
-// phone to about 300 KB, so anything over 1 MB or not an image is refused. The app side of
-// receipts arrives in Phase 7. Everything else is locked.
+// person who paid may upload one, and only the file the expense names (its `receipt` field).
+// Uploads run in the background after the expense, so they are still accepted while the trip is
+// closing; the expense itself must have got in while it was active. Photos are compressed on the
+// phone to about 300 KB, so anything over 1 MB or not an image is refused. Everything else is locked.
 service firebase.storage {
   match /b/{bucket}/o {
     function tripDoc(tripId) {
       return firestore.get(/databases/(default)/documents/trips/$(tripId)).data;
+    }
+
+    function expenseDoc(tripId, expenseId) {
+      return firestore.get(/databases/(default)/documents/trips/$(tripId)/expenses/$(expenseId)).data;
     }
 
     function isMember(tripId) {
@@ -18,8 +23,9 @@ service firebase.storage {
     match /trips/{tripId}/receipts/{expenseId}/{fileName} {
       allow read: if isMember(tripId);
       allow create, update: if isMember(tripId)
-        && tripDoc(tripId).state == 'active'
-        && firestore.get(/databases/(default)/documents/trips/$(tripId)/expenses/$(expenseId)).data.paidBy == request.auth.uid
+        && tripDoc(tripId).state in ['active', 'closing']
+        && expenseDoc(tripId, expenseId).paidBy == request.auth.uid
+        && expenseDoc(tripId, expenseId).get('receipt', null) == fileName
         && request.resource.size <= 1024 * 1024
         && request.resource.contentType.matches('image/.*');
     }

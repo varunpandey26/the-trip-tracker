@@ -154,26 +154,34 @@ test('members read notes and the summary; only the server writes them', async ()
   await assertFails(setDoc(doc(as('alice'), 'trips/t1/summary/current/events/x'), { at: 1 }));
 });
 
-test('receipt photos: members look, only the payer uploads small images while active', async () => {
-  await env.withSecurityRulesDisabled((ctx) =>
-    setDoc(doc(ctx.firestore(), 'trips/t1/expenses/e2'), expense('dave', ['dave'], 3, { createdAt: new Date(2) })),
-  );
+test('receipt photos: members look, only the payer uploads the file the expense names', async () => {
+  await env.withSecurityRulesDisabled(async (ctx) => {
+    await setDoc(doc(ctx.firestore(), 'trips/t1/expenses/e2'), expense('dave', ['dave'], 3, { createdAt: new Date(2), receipt: 'receipt.jpg' }));
+    await setDoc(doc(ctx.firestore(), 'trips/t1/expenses/e3'), expense('dave', ['dave'], 3, { createdAt: new Date(3) }));
+  });
   const storage = (uid: string) => env.authenticatedContext(uid).storage();
   const jpg = { contentType: 'image/jpeg' };
   const small = new Uint8Array(300 * 1024);
   const upload = (uid: string, path: string, data: Uint8Array, meta: { contentType: string }) =>
     storage(uid).ref(path).put(data, meta).then(() => undefined);
+  const setState = (state: string) =>
+    env.withSecurityRulesDisabled((ctx) => updateDoc(doc(ctx.firestore(), 'trips/t1'), { state }));
 
   await assertSucceeds(storage('erin').ref('trips/t1/receipts/e1/r.jpg').getMetadata());
   await assertFails(storage('bob').ref('trips/t1/receipts/e1/r.jpg').getMetadata());
   await assertFails(storage('carol').ref('trips/t1/receipts/e1/r.jpg').getMetadata());
 
-  await assertSucceeds(upload('dave', 'trips/t1/receipts/e2/a.jpg', small, jpg));
-  await assertFails(upload('erin', 'trips/t1/receipts/e2/b.jpg', small, jpg));
-  await assertFails(upload('dave', 'trips/t1/receipts/e2/c.pdf', small, { contentType: 'application/pdf' }));
-  await assertFails(upload('dave', 'trips/t1/receipts/e2/d.jpg', new Uint8Array(1100 * 1024), jpg));
+  await assertSucceeds(upload('dave', 'trips/t1/receipts/e2/receipt.jpg', small, jpg));
+  await assertFails(upload('dave', 'trips/t1/receipts/e2/other.jpg', small, jpg));
+  await assertFails(upload('dave', 'trips/t1/receipts/e3/receipt.jpg', small, jpg));
+  await assertFails(upload('erin', 'trips/t1/receipts/e2/receipt.jpg', small, jpg));
+  await assertFails(upload('dave', 'trips/t1/receipts/e2/receipt.jpg', small, { contentType: 'application/pdf' }));
+  await assertFails(upload('dave', 'trips/t1/receipts/e2/receipt.jpg', new Uint8Array(1100 * 1024), jpg));
   await assertFails(upload('dave', 'elsewhere/x.jpg', small, jpg));
 
-  await env.withSecurityRulesDisabled((ctx) => updateDoc(doc(ctx.firestore(), 'trips/t1'), { state: 'closing' }));
-  await assertFails(upload('dave', 'trips/t1/receipts/e2/e.jpg', small, jpg));
+  // A late upload for an expense that got in is still accepted while closing, not once closed.
+  await setState('closing');
+  await assertSucceeds(upload('dave', 'trips/t1/receipts/e2/receipt.jpg', small, jpg));
+  await setState('closed');
+  await assertFails(upload('dave', 'trips/t1/receipts/e2/receipt.jpg', small, jpg));
 });

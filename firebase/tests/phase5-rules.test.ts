@@ -60,3 +60,41 @@ test('reporting works while closing, not once closed', async () => {
 test('members still cannot create or delete member documents', async () => {
   await assertFails(setDoc(doc(as('dave'), 'trips/t1/members/zed'), { uid: 'zed' }));
 });
+
+function expense(paidBy: string, extra: Record<string, unknown> = {}) {
+  return {
+    paidBy,
+    amountMinor: 1000,
+    categoryId: 'food',
+    note: '',
+    participants: [paidBy],
+    sharesMinor: { [paidBy]: 1000 },
+    createdAt: serverTimestamp(),
+    createdAtDevice: 1,
+    updatedAtDevice: null,
+    location: null,
+    locationNote: 'not captured',
+    place: null,
+    deleted: false,
+    joinSeq: 3,
+    ...extra,
+  };
+}
+
+test('an expense may name its receipt photo, only as receipt.jpg', async () => {
+  const db = as('dave');
+  await assertSucceeds(setDoc(doc(db, 'trips/t1/expenses/r1'), expense('dave', { receipt: 'receipt.jpg' })));
+  await assertSucceeds(setDoc(doc(db, 'trips/t1/expenses/r2'), expense('dave', { receipt: null })));
+  await assertSucceeds(setDoc(doc(db, 'trips/t1/expenses/r3'), expense('dave')));
+  await assertFails(setDoc(doc(db, 'trips/t1/expenses/r4'), expense('dave', { receipt: '../x.jpg' })));
+  await assertFails(setDoc(doc(db, 'trips/t1/expenses/r5'), expense('dave', { receipt: 'photo.png' })));
+});
+
+test('an edit cannot add, change or drop the receipt (Phase 7 adds that)', async () => {
+  const db = as('dave');
+  await assertSucceeds(setDoc(doc(db, 'trips/t1/expenses/r1'), expense('dave', { receipt: 'receipt.jpg' })));
+  await assertSucceeds(setDoc(doc(db, 'trips/t1/expenses/r2'), expense('dave')));
+  await assertSucceeds(updateDoc(doc(db, 'trips/t1/expenses/r1'), { note: 'Dinner', updatedAtDevice: 2 }));
+  await assertFails(updateDoc(doc(db, 'trips/t1/expenses/r1'), { receipt: null, updatedAtDevice: 3 }));
+  await assertFails(updateDoc(doc(db, 'trips/t1/expenses/r2'), { receipt: 'receipt.jpg', updatedAtDevice: 3 }));
+});
