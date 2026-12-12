@@ -11,6 +11,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -259,9 +260,9 @@ private fun CategorySection(summary: TripSummary, categories: List<Category>, cu
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                     CategoryBadge(cat, size = 32.dp)
                     Text(cat.name, style = TripType.bodyStrong, color = c.ink, modifier = Modifier.weight(1f))
-                    Text("${percentOf(amount, total)}%", style = TripType.label, color = c.secondary)
-                    Spacer(Modifier.width(Space.s))
-                    Text(formatMoney(amount, currency), style = TripType.money, color = c.ink)
+                    // Fixed-width columns so the percentages and amounts line up row to row.
+                    Text("${percentOf(amount, total)}%", style = TripType.label, color = c.secondary, textAlign = TextAlign.End, modifier = Modifier.width(48.dp))
+                    Text(formatMoney(amount, currency), style = TripType.money, color = c.ink, textAlign = TextAlign.End, modifier = Modifier.widthIn(min = 96.dp))
                 }
             }
         }
