@@ -71,6 +71,7 @@ fun ExpenseRow(
     currency: String,
     now: Long,
     onClick: () -> Unit,
+    receiptUploading: Boolean = false,
 ) {
     val c = Trip.colors
     Row(
@@ -89,6 +90,7 @@ fun ExpenseRow(
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
             )
+            if (receiptUploading) Text("Receipt uploading", style = TripType.small, color = c.pending)
         }
         Column(horizontalAlignment = Alignment.End, verticalArrangement = Arrangement.spacedBy(2.dp)) {
             Text(formatMoney(expense.amountMinor, currency), style = TripType.amount.copy(fontSize = TripType.money.fontSize), color = c.ink)
@@ -123,6 +125,7 @@ fun ExpenseDetailSheet(
     onEdit: () -> Unit,
     onDelete: () -> Unit,
     onDismiss: () -> Unit,
+    receiptUploading: Boolean = false,
 ) {
     val c = Trip.colors
     val now = rememberNow()
@@ -141,6 +144,7 @@ fun ExpenseDetailSheet(
         DetailLine("Paid by", nameOf(expense.paidBy, members, myUid))
         DetailLine("Added", formatWhen(expense.createdAt, now) + if (expense.pending) " · waiting to sync" else " · synced")
         DetailLine("Where", expense.place ?: if (expense.location != null) "Location captured" else "Location not captured")
+        if (expense.receipt != null) DetailLine("Receipt", if (receiptUploading) "Uploading" else "Attached")
 
         Text("Split among ${expense.participants.size}", style = TripType.label, color = c.secondary)
         Column {

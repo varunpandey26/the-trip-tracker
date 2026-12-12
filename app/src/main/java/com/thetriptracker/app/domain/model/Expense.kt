@@ -28,6 +28,8 @@ data class TripExpense(
     val deleted: Boolean,
     /** Not on the server yet. */
     val pending: Boolean,
+    /** File name of the receipt photo in Storage, if one was attached. */
+    val receipt: String? = null,
 ) {
     fun toMoney() = Expense(id = id, paidBy = paidBy, amount = amountMinor, participants = participants, createdAt = createdAt, deleted = deleted)
 }

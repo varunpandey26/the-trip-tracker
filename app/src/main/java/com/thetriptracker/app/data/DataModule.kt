@@ -1,5 +1,6 @@
 package com.thetriptracker.app.data
 
+import com.thetriptracker.app.data.receipts.Receipts
 import android.content.Context
 import com.thetriptracker.app.data.device.DeviceSettings
 import com.thetriptracker.app.data.expenses.Outbox
@@ -30,6 +31,10 @@ object DataModule {
     @Provides
     @Singleton
     fun outbox(store: JsonFileStore) = Outbox(store, Dispatchers.IO)
+
+    @Provides
+    @Singleton
+    fun receipts(@ApplicationContext context: Context) = Receipts(context, Dispatchers.IO)
 
     @Provides
     @Singleton

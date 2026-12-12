@@ -1,5 +1,6 @@
 package com.thetriptracker.app.ui.trip
 
+import com.thetriptracker.app.data.receipts.Receipts
 import androidx.compose.ui.text.style.TextAlign
 import com.thetriptracker.app.ui.components.Banner
 import com.thetriptracker.app.ui.components.BannerKind
@@ -96,8 +97,12 @@ class TripViewModel @Inject constructor(
     private val expenseRepository: ExpenseRepository,
     auth: AuthRepository,
     connectivity: ConnectivityMonitor,
+    receipts: Receipts,
 ) : ViewModel() {
     val tripId: String = savedState.toRoute<TripRoute>().tripId
+    /** Expenses whose receipt photo is still uploading from this phone. */
+    val uploadingReceipts: StateFlow<Set<String>> =
+        receipts.uploading().stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptySet())
     val online: StateFlow<Boolean> = connectivity.online
     val myUid: String? = auth.currentUser?.uid
     private fun <T> Flow<T>.state(initial: T) = stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), initial)

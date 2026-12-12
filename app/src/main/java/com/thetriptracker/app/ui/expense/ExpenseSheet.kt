@@ -1,5 +1,18 @@
 package com.thetriptracker.app.ui.expense
 
+import android.content.ActivityNotFoundException
+import android.graphics.BitmapFactory
+import androidx.activity.result.PickVisualMediaRequest
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.layout.ContentScale
+import androidx.core.net.toUri
+import com.thetriptracker.app.ui.components.SecondaryButton
 import android.Manifest
 import com.thetriptracker.app.ui.components.Avatar
 import androidx.compose.ui.graphics.SolidColor
@@ -158,6 +171,8 @@ fun ExpenseSheet(
                 }
             }
 
+            if (form.editing == null) ReceiptField(form, viewModel)
+
             LocationLine(form)
 
             form.error?.let { Text(it, style = TripType.label, color = c.owe) }
@@ -170,6 +185,67 @@ fun ExpenseSheet(
     }
 
     if (newCategory.open) NewCategoryDialog(newCategory, custom, viewModel)
+}
+
+/**
+ * "Add receipt": take a photo or pick one (no storage permission needed). It is shrunk to about
+ * 300 KB at once and uploads in the background after saving (docs/offline-and-sync.md).
+ */
+@Composable
+private fun ReceiptField(form: ExpenseForm, viewModel: ExpenseFormViewModel) {
+    val c = Trip.colors
+    var cameraUri by rememberSaveable { mutableStateOf<String?>(null) }
+    val camera = rememberLauncherForActivityResult(ActivityResultContracts.TakePicture()) { taken ->
+        val uri = cameraUri?.toUri()
+        if (taken && uri != null) viewModel.onPhoto(uri)
+    }
+    val picker = rememberLauncherForActivityResult(ActivityResultContracts.PickVisualMedia()) { viewModel.onPhoto(it) }
+
+    FieldLabel("Receipt")
+    val draft = form.receiptDraft
+    when {
+        form.preparingReceipt -> Text("Preparing the photo…", style = TripType.label, color = c.secondary)
+        draft != null -> {
+            val thumb = remember(draft) {
+                BitmapFactory.decodeFile(draft, BitmapFactory.Options().apply { inSampleSize = 4 })?.asImageBitmap()
+            }
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Space.m)) {
+                if (thumb != null) {
+                    Image(
+                        thumb,
+                        contentDescription = "Receipt photo",
+                        contentScale = ContentScale.Crop,
+                        modifier = Modifier.size(56.dp).clip(RoundedCornerShape(10.dp)),
+                    )
+                }
+                Column(Modifier.weight(1f)) {
+                    Text("Photo attached", style = TripType.bodyStrong, color = c.ink)
+                    Text("It uploads in the background after you save.", style = TripType.small, color = c.secondary)
+                }
+                QuietButton("Remove", onClick = viewModel::removeReceipt)
+            }
+        }
+        else -> Row(horizontalArrangement = Arrangement.spacedBy(Space.s)) {
+            SecondaryButton(
+                "Take photo",
+                onClick = {
+                    val uri = viewModel.cameraUri()
+                    cameraUri = uri.toString()
+                    try {
+                        camera.launch(uri)
+                    } catch (_: ActivityNotFoundException) {
+                        picker.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly))
+                    }
+                },
+                modifier = Modifier.weight(1f),
+            )
+            SecondaryButton(
+                "Choose photo",
+                onClick = { picker.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)) },
+                modifier = Modifier.weight(1f),
+            )
+        }
+    }
 }
 
 private fun splitLine(p: SplitPreview, currency: String): String {

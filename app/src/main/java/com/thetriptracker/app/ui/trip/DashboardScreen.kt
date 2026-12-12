@@ -72,6 +72,7 @@ fun TripDashboard(
     onBack: () -> Unit,
     onMembers: () -> Unit,
     onOpenExpense: (TripExpense) -> Unit,
+    uploadingReceipts: Set<String> = emptySet(),
 ) {
     val context = LocalContext.current
     val c = Trip.colors
@@ -105,7 +106,7 @@ fun TripDashboard(
             return@ScreenScaffold
         }
         if (live.isNotEmpty()) {
-            LatestSection(live, members, categories, myUid, trip.currency, onOpenExpense)
+            LatestSection(live, members, categories, myUid, trip.currency, onOpenExpense, uploadingReceipts)
             WhoPaidSection(summary, members, myUid, trip.currency)
             CategorySection(summary, categories, trip.currency)
         }
@@ -159,6 +160,7 @@ private fun LatestSection(
     myUid: String?,
     currency: String,
     onOpen: (TripExpense) -> Unit,
+    uploading: Set<String>,
 ) {
     val c = Trip.colors
     val now = rememberNow()
@@ -183,6 +185,7 @@ private fun LatestSection(
                 currency = currency,
                 now = now,
                 onClick = { onOpen(e) },
+                receiptUploading = e.id in uploading,
             )
         }
     }

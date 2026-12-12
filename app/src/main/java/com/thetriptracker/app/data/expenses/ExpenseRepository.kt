@@ -34,6 +34,8 @@ data class NewExpense(
      * can never be added to this expense (firebase/firestore.rules).
      */
     val joinSeq: Int,
+    /** [com.thetriptracker.app.domain.model.ReceiptSizing.FILE_NAME] when a photo is attached; it uploads separately. */
+    val receipt: String? = null,
 )
 
 /** What an edit may change. Where, when and who paid stay as they were (docs/location.md). */
@@ -129,6 +131,7 @@ class ExpenseRepository(private val db: FirebaseFirestore, private val clock: Cl
             "deleted" to false,
             "joinSeq" to expense.joinSeq,
         )
+        if (expense.receipt != null) data["receipt"] = expense.receipt
         // Not awaited: the task finishes only when the server confirms, which may be much later.
         db.document("trips/$tripId/expenses/${expense.id}").set(data).addOnFailureListener {
             Log.w(TAG, "Expense rejected", it)
@@ -200,6 +203,7 @@ class ExpenseRepository(private val db: FirebaseFirestore, private val clock: Cl
             place = getString("place"),
             deleted = getBoolean("deleted") ?: false,
             pending = metadata.hasPendingWrites(),
+            receipt = getString("receipt"),
         )
     }
 

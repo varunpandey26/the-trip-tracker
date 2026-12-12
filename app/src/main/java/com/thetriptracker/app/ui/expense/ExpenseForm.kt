@@ -1,5 +1,9 @@
 package com.thetriptracker.app.ui.expense
 
+import android.net.Uri
+import com.thetriptracker.app.data.receipts.Receipts
+import com.thetriptracker.app.domain.model.ReceiptSizing
+import java.io.File
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
@@ -45,6 +49,9 @@ data class ExpenseForm(
     val fix: GeoFix? = null,
     val place: String? = null,
     val lookingForLocation: Boolean = false,
+    /** The shrunk receipt photo waiting for this expense (a file in the cache), if any. */
+    val receiptDraft: String? = null,
+    val preparingReceipt: Boolean = false,
     val error: String? = null,
 )
 
@@ -66,6 +73,7 @@ class ExpenseFormViewModel @Inject constructor(
     private val expenses: ExpenseRepository,
     private val trips: TripRepository,
     private val location: LocationCapture,
+    private val receipts: Receipts,
     private val clock: Clock,
     auth: AuthRepository,
 ) : ViewModel() {
@@ -98,7 +106,32 @@ class ExpenseFormViewModel @Inject constructor(
         )
     }
 
+    // Receipt photo (new expenses only for now; attaching on edit comes with Phase 7).
+
+    fun cameraUri(): Uri = receipts.newCameraUri()
+
+    fun onPhoto(uri: Uri?) {
+        if (uri == null) return
+        viewModelScope.launch {
+            _form.update { it.copy(preparingReceipt = true, error = null) }
+            try {
+                val draft = receipts.prepare(uri)
+                _form.value.receiptDraft?.let { receipts.discard(File(it)) }
+                _form.update { it.copy(receiptDraft = draft.path, preparingReceipt = false) }
+            } catch (e: Exception) {
+                if (e is kotlinx.coroutines.CancellationException) throw e
+                _form.update { it.copy(preparingReceipt = false, error = "Couldn't read that photo. Try another one.") }
+            }
+        }
+    }
+
+    fun removeReceipt() {
+        _form.value.receiptDraft?.let { receipts.discard(File(it)) }
+        _form.update { it.copy(receiptDraft = null) }
+    }
+
     fun close() {
+        _form.value.receiptDraft?.let { receipts.discard(File(it)) }
         locationJob?.cancel()
         _form.value = ExpenseForm()
         _newCategory.value = NewCategoryForm()
@@ -150,6 +183,7 @@ class ExpenseFormViewModel @Inject constructor(
             _form.update { it.copy(error = message) }
             return false
         }
+        if (f.preparingReceipt) return fail("The receipt photo is still being prepared.")
         if (trip.state != TripState.ACTIVE) return fail("This trip has ended, so expenses can't change.")
         val amount = MinorUnits.parse(f.amountText, MinorUnits.decimalsFor(trip.currency))
         if (amount == null || amount <= 0) return fail("Enter an amount.")
@@ -178,8 +212,13 @@ class ExpenseFormViewModel @Inject constructor(
                     place = if (fix != null) f.place else null,
                     // Every member document is one join, so this is never behind the trip document.
                     joinSeq = maxOf(trip.joinedCount, members.size),
+                    receipt = if (f.receiptDraft != null) ReceiptSizing.FILE_NAME else null,
                 ),
             )
+            f.receiptDraft?.let { draft ->
+                receipts.queueUpload(tripId, id, File(draft))
+                _form.update { it.copy(receiptDraft = null) }
+            }
         } else {
             val unchanged = editing.amountMinor == amount && editing.categoryId == categoryId && editing.note == note &&
                 editing.participants.toSet() == participants.toSet()

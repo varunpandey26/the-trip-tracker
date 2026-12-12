@@ -1,5 +1,6 @@
 package com.thetriptracker.app.data
 
+import com.google.firebase.storage.FirebaseStorage
 import android.content.Context
 import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.firestore.FirebaseFirestore
@@ -34,6 +35,10 @@ object FirebaseModule {
     @Provides
     @Singleton
     fun firestore(): FirebaseFirestore = FirebaseFirestore.getInstance()
+
+    @Provides
+    @Singleton
+    fun storage(): FirebaseStorage = FirebaseStorage.getInstance()
 
     @Provides
     @Singleton

@@ -167,6 +167,7 @@ private fun TripShell(trip: TripViewModel, form: ExpenseFormViewModel, onBack: (
     val online by trip.online.collectAsStateWithLifecycle()
     val pending by trip.pendingCount.collectAsStateWithLifecycle()
     val rejected by trip.rejected.collectAsStateWithLifecycle()
+    val uploadingReceipts by trip.uploadingReceipts.collectAsStateWithLifecycle()
     val nav = rememberNavController()
     val entry by nav.currentBackStackEntryAsState()
     val destination = entry?.destination
@@ -217,6 +218,7 @@ private fun TripShell(trip: TripViewModel, form: ExpenseFormViewModel, onBack: (
                         onBack = onBack,
                         onMembers = onMembers,
                         onOpenExpense = { openExpenseId = it.id },
+                        uploadingReceipts = uploadingReceipts,
                     )
                 }
                 composable<MapRoute> { MapScreen() }
@@ -246,6 +248,7 @@ private fun TripShell(trip: TripViewModel, form: ExpenseFormViewModel, onBack: (
                 openExpenseId = null
             },
             onDismiss = { openExpenseId = null },
+            receiptUploading = open.id in uploadingReceipts,
         )
     }
     if (t != null && formState.open) {
