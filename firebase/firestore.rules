@@ -72,8 +72,19 @@ service cloud.firestore {
       // Trip, members, categories and the summary are written only by Cloud Functions.
       allow read: if isMember(tripId);
 
+      // Each phone reports its own sync state (waiting entries and when it last reported) for the
+      // end-trip sync gate (docs/offline-and-sync.md). Nothing else on a member document is writable here.
       match /members/{memberId} {
         allow read: if isMember(tripId);
+        allow update: if isMember(tripId)
+          && memberId == request.auth.uid
+          && trip(tripId).state in ['active', 'closing']
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['sync'])
+          && request.resource.data.sync.keys().hasOnly(['pending', 'at'])
+          && request.resource.data.sync.keys().hasAll(['pending', 'at'])
+          && request.resource.data.sync.pending is int
+          && request.resource.data.sync.pending >= 0 && request.resource.data.sync.pending <= 10000
+          && request.resource.data.sync.at == request.time;
       }
 
       // Members add and change only their own expenses, and only while the trip is active.
