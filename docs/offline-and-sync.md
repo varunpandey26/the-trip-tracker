@@ -30,10 +30,12 @@ Road trips have bad signal, so offline support is a core requirement.
 
 ## Receipt photos
 - The expense saves immediately. The photo **uploads in the background** with automatic retries and shows a "receipt uploading" label until done.
+- An upload still goes through after the trip has ended (closing) if its expense got in while the trip was active.
 - Photos are compressed (~300 KB) before upload.
 
 ## Closing and the sync gate
 - When the admin ends the trip, each member's app gets a last chance to flush queued entries. If someone has not synced, the admin sees who and chooses manually: **wait**, or **end anyway**.
+- How the gate knows: each phone reports its waiting count and the time on its own member document whenever it is online. A phone that is offline right now cannot report, so the gate shows when each phone last reported ("Synced · 3 h ago") and the admin judges.
 - If entries from an unsynced member arrive after the trip has ended (or after that member was removed), the **server rejects them**. The person sees a message ("Couldn't add. The trip has ended") and the entry stays visible to them marked as rejected.
 - The server decides; device clocks are not trusted.
 

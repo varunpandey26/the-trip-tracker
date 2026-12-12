@@ -100,6 +100,7 @@ All follow the thenummus rules: one JSON object per file, `schemaVersion` (newer
 | `backup-state.json` | Per trip: last Drive backup time, pending receipt uploads, Drive folder IDs | Never |
 | `trips/<tripId>.json` | Closed, restored, or removed-member trip; same format as Drive `trip.json` | Copied to/from Drive |
 | `widget.json` | Small summary of the active trip for the widget | Never |
+| `outbox/<tripId>.json` | My expense changes not yet confirmed, and refused ones until dismissed | Never |
 | `updates.json` | Last update check and the latest release found | Never |
 
 ## Server side

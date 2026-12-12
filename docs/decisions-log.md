@@ -196,5 +196,14 @@ The owner built another app ("thenummus") in native Kotlin, found it smooth and 
 146. Notes for the closed-trip section (removals, force-settled lines, lines settled for a removed member) are stored in `trips/{id}/notes`.
 147. Receipt photos: `trips/{tripId}/receipts/{expenseId}/{file}`, readable by members, uploaded only by the payer while active, images only, at most 1 MB.
 
+## Phase 23 — Phase 5 build (Dec 2026)
+148. **Offline banner and counts:** a grey strip at the top of an open trip says "You're offline. Changes sync when you're back." and, when any of my changes are waiting, "N changes waiting to sync". Rows show "Waiting to sync" (clock) or a check with the time once synced.
+149. **Online-only actions** (create, join, joining switch, nickname, new category, end trip and the other admin actions) are refused at once with "You're offline. This needs a connection…" instead of waiting for a timeout.
+150. **Refused entries:** Firestore drops a refused write from the phone, so each phone keeps its own waiting changes in `outbox/<tripId>.json`. A change the server refused stays as an amber banner ("Couldn't add Lunch (₹500). The trip has already ended.") until the person taps Dismiss. A refused entry never counts in totals.
+151. **Sync gate data:** each phone reports `sync {pending, at}` on its own member document when it is online (rules allow only that field, only for yourself, while active or closing). The gate lists every member with "Synced · 5 min ago", "2 entries waiting · 1 h ago" or "Hasn't reported yet". The server cannot see entries on a phone that is offline right now, so the time of the last report is shown for the admin to judge. "Wait for X" appears when someone reported waiting entries, with "End anyway" beside it.
+152. **End trip** is a red-outline button at the bottom of the Members screen (admin, active trip only); it opens the sync gate sheet.
+153. **Receipts (Phase 5 part):** "Take photo" / "Choose photo" when adding an expense (system photo picker, no storage permission). The photo is shrunk to about 300 KB (long edge 1600 → 1200 → 900 px, JPEG quality 85 → 45) and the expense records `receipt: "receipt.jpg"`. A WorkManager job uploads it when there is a connection, retrying with back-off up to 15 times; the payer sees "Receipt uploading" until it is done. Adding a receipt on edit and viewing receipts come in Phase 7.
+154. **Receipt uploads after ending** (supersedes the "while active" part of 147): Storage accepts only the file the expense names, from the payer, while the trip is **active or closing**, so a photo still uploads after the admin ends the trip as long as its expense got in while active.
+
 ## Process rule from the owner
 **Do not implement or create application code until the owner specifically asks.** Discussion and understanding come first. (The owner asked development to start in Oct 2026. Large steps, such as removing the Expo code, still wait for an explicit yes.)

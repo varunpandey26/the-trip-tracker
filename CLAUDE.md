@@ -16,7 +16,7 @@ Reading order for a new session:
 
 ## Current project status
 
-- Phase: **Phases 0–4 are done (Dec 2026). Next: Phase 5 (offline and sync)**. Phones are reached over wireless adb (the owner's USB adb driver fails with code 10). Specification, screen designs, and the development plan are approved.
+- Phase: **Phases 0–4 are done (Dec 2026). Phase 5 (offline and sync) is built and waits for the airplane-mode test on the phones; then Phase 6 (settlements and budget)**. Phones are reached over wireless adb (the owner's USB adb driver fails with code 10). Specification, screen designs, and the development plan are approved.
 - Repo state: docs are updated for Kotlin, and the old Expo shell has been removed (it remains in git history). The Kotlin scaffold exists (Gradle project, theme, JSON file store, navigation shell with placeholder screens); see the Progress list in `docs/development-plan.md`. The Firebase dev project `the-trip-tracker-dev` and its Google Cloud setup exist (see `docs/firebase-and-costing.md`, "What exists"). For any further console setup (production project, test users), **guide the owner step by step, one step at a time**; the owner performs the steps.
 - Do not start a later phase before the current one's "Done when" checks pass.
 - The build order, scope, tests, and "done when" checks for every phase are in `docs/development-plan.md`. Follow it phase by phase and tick the Progress list there.

@@ -27,7 +27,7 @@ tripCodes/{code}                     lookup from code to tripId (for joining)
 - budget alert state lives in `summary/current` (`alertsFired`, `alertsFiredAt`)
 
 ### expenses
-- id, paidBy (uid, must equal the writer), amountMinor (integer), categoryId, note, receiptPath(s), participants (uids), perPersonSharesMinor (computed deterministically), createdAtDevice, createdAtServer, location {lat, lng, capturedAt} or `locationNote: "not captured"`, deleted (soft-delete flag), edit history references
+- id, paidBy (uid, must equal the writer), amountMinor (integer), categoryId, note, receipt (`"receipt.jpg"` or absent; the photo is at `trips/{tripId}/receipts/{expenseId}/receipt.jpg` in Storage), participants (uids), perPersonSharesMinor (computed deterministically), createdAtDevice, createdAtServer, location {lat, lng, capturedAt} or `locationNote: "not captured"`, deleted (soft-delete flag), edit history references
 
 Phase 3 shape (plus `joinSeq` from Phase 4: how many people had joined when it was made): `paidBy, amountMinor, categoryId, note, participants, sharesMinor {uid: amount}, createdAt` (server time, decides ordering), `createdAtDevice, updatedAtDevice` (epoch ms), `location {lat, lng, accuracyM, capturedAt}` or null, `locationNote` (`"not captured"` or null), `place` (town name or null), `deleted`. Phones write expenses directly (so it works offline); the rules check the writer, the trip state and the fields. Location and creation time cannot change on edit. Audit entries for expenses are written by a server trigger (`onExpenseWritten`) with the old and new values, so they are trusted and appear once the expense reaches the server.
 
@@ -37,6 +37,7 @@ Phase 3 shape (plus `joinSeq` from Phase 4: how many people had joined when it w
 
 ### members
 - uid, displayName, photoUrl, nickname, role, joinedAt, removedAt, removalMode (`split_between_others` | `pay_back_through_settlements` | `settled_outside`), rejoinApproved
+- `sync {pending, at}`: written by the member's own phone when online, for the end-trip sync gate (the only field a phone may write here)
 
 ### notes
 - Closed-trip section notes: `member_removed` (mode, net, how much of their share was split and among whom, lines settled outside), `force_settled`, `settled_for_removed`
@@ -84,5 +85,7 @@ Phase 3 shape (plus `joinSeq` from Phase 4: how many people had joined when it w
 Firestore's offline persistence (on by default in the Android SDK) is the local cache for **live** trips. Everything else on the phone is stored as **JSON files** with the `JsonFileStore` design (schema version, crash-safe writes; see `tech-stack.md`):
 - `trips/<tripId>.json`: the on-device **snapshot of a trip** for removed members (as of removal), closed trips after the Firebase room is deleted, and read-only restored trips. Same format as Drive `trip.json`.
 - `device.json`, `backup-state.json`, `widget.json`, `updates.json`: per-phone settings, Drive backup status, widget summary, update check. Never synced.
+- `outbox/<tripId>.json`: my expense changes the server hasn't confirmed, and refused ones until dismissed. Never synced.
+- Receipt photos waiting to upload: `receipt-uploads/<tripId>_<expenseId>.jpg` (deleted once uploaded).
 
 No Room/SQLite database is used.
