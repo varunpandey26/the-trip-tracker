@@ -72,24 +72,31 @@ fun ExpenseRow(
 ) {
     val c = Trip.colors
     Row(
-        Modifier.fillMaxWidth().clickable(onClick = onClick).padding(vertical = Space.s),
+        Modifier.fillMaxWidth().clickable(onClick = onClick).padding(vertical = 12.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(Space.m),
     ) {
         CategoryBadge(category)
-        Column(Modifier.weight(1f)) {
+        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
             Text(expense.note.ifBlank { category.name }, style = TripType.bodyStrong, color = c.ink, maxLines = 1, overflow = TextOverflow.Ellipsis)
             val where = expense.place ?: if (expense.location == null) "location not captured" else null
-            val line = listOfNotNull("$payer paid", where, formatAgo(expense.createdAt, now)).joinToString(" · ")
-            Text(line, style = TripType.small, color = c.secondary, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Text(
+                listOfNotNull(payer, where).joinToString(" · "),
+                style = TripType.small,
+                color = c.secondary,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
         }
-        Column(horizontalAlignment = Alignment.End) {
-            Text(formatMoney(expense.amountMinor, currency), style = TripType.money, color = c.ink)
+        Column(horizontalAlignment = Alignment.End, verticalArrangement = Arrangement.spacedBy(2.dp)) {
+            Text(formatMoney(expense.amountMinor, currency), style = TripType.amount.copy(fontSize = TripType.money.fontSize), color = c.ink)
             if (expense.pending) {
-                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(2.dp)) {
+                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(3.dp)) {
                     Icon(TripIcons.Clock, contentDescription = null, tint = c.pending, modifier = Modifier.size(12.dp))
                     Text("Waiting to sync", style = TripType.small, color = c.pending)
                 }
+            } else {
+                Text(formatAgo(expense.createdAt, now), style = TripType.small, color = c.muted)
             }
         }
     }

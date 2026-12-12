@@ -74,3 +74,15 @@ fun formatWhen(epochMillis: Long, now: Long, zone: ZoneId = ZoneId.systemDefault
 
 private val shortDayFormat = DateTimeFormatter.ofPattern("d MMM")
 private val timeFormat = DateTimeFormatter.ofLocalizedTime(java.time.format.FormatStyle.SHORT)
+
+/** "Today", "Yesterday", "12 Dec" or "12 Dec 2025": headings for lists grouped by day. */
+fun formatDayLabel(epochMillis: Long, now: Long, zone: ZoneId = ZoneId.systemDefault()): String {
+    val day = Instant.ofEpochMilli(epochMillis).atZone(zone).toLocalDate()
+    val today = Instant.ofEpochMilli(now).atZone(zone).toLocalDate()
+    return when {
+        day == today -> "Today"
+        day == today.minusDays(1) -> "Yesterday"
+        day.year == today.year -> shortDayFormat.format(day)
+        else -> dayFormat.format(day)
+    }
+}

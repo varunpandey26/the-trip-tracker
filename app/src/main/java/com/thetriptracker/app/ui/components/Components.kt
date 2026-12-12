@@ -1,6 +1,15 @@
 package com.thetriptracker.app.ui.components
 
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.selected
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.draw.clip
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
@@ -209,5 +218,98 @@ fun TripBottomSheet(onDismiss: () -> Unit, content: @Composable ColumnScope.() -
                 content = content,
             )
         }
+    }
+}
+
+/** A heading above a group of cards, with an optional text action on the right ("See all"). */
+@Composable
+fun SectionHeader(title: String, modifier: Modifier = Modifier, action: String? = null, onAction: () -> Unit = {}) {
+    Row(modifier.fillMaxWidth().padding(top = Space.s), verticalAlignment = Alignment.CenterVertically) {
+        Text(title, style = TripType.title, color = Trip.colors.ink, modifier = Modifier.weight(1f))
+        if (action != null) {
+            Text(
+                action,
+                style = TripType.label,
+                color = Trip.colors.primary,
+                modifier = Modifier
+                    .clip(Shapes.pill)
+                    .clickable(onClick = onAction)
+                    .padding(horizontal = Space.s, vertical = Space.xs),
+            )
+        }
+    }
+}
+
+/** Initials in a soft teal circle: members, payers and "paid by". */
+@Composable
+fun Avatar(name: String, size: Dp = 40.dp, highlighted: Boolean = false) {
+    val c = Trip.colors
+    Box(
+        Modifier.size(size).background(if (highlighted) c.primary else c.primary.copy(alpha = 0.16f), CircleShape),
+        contentAlignment = Alignment.Center,
+    ) {
+        Text(
+            initials(name),
+            style = if (size >= 40.dp) TripType.label else TripType.small,
+            color = if (highlighted) c.onPrimary else c.primary,
+        )
+    }
+}
+
+fun initials(name: String): String =
+    name.split(' ').filter { it.isNotBlank() }.take(2).joinToString("") { it.first().uppercase() }.ifEmpty { "?" }
+
+/** A row of options in one pill, the chosen one filled teal (Activity filters). */
+@Composable
+fun SegmentedFilter(options: List<String>, selected: Int, onSelect: (Int) -> Unit, modifier: Modifier = Modifier) {
+    val c = Trip.colors
+    Row(
+        modifier
+            .fillMaxWidth()
+            .background(c.surface, Shapes.pill)
+            .border(1.dp, c.cardBorder, Shapes.pill)
+            .padding(4.dp),
+    ) {
+        options.forEachIndexed { i, label ->
+            val on = i == selected
+            Box(
+                Modifier
+                    .weight(1f)
+                    .heightIn(min = 36.dp)
+                    .clip(Shapes.pill)
+                    .background(if (on) c.primary else Color.Transparent)
+                    .clickable(role = Role.Tab) { onSelect(i) }
+                    .semantics { this.selected = on },
+                contentAlignment = Alignment.Center,
+            ) {
+                Text(label, style = TripType.label, color = if (on) c.onPrimary else c.secondary, maxLines = 1)
+            }
+        }
+    }
+}
+
+/** A thin rounded bar. [fraction] is clamped to 0..1. */
+@Composable
+fun Meter(fraction: Float, color: Color, track: Color, modifier: Modifier = Modifier, height: Dp = 6.dp) {
+    Box(modifier.fillMaxWidth().height(height).clip(Shapes.pill).background(track)) {
+        Box(Modifier.fillMaxWidth(fraction.coerceIn(0f, 1f)).height(height).clip(Shapes.pill).background(color))
+    }
+}
+
+/** A round icon button on a card-coloured circle, for header actions. */
+@Composable
+fun CircleIconButton(icon: ImageVector, description: String, onClick: () -> Unit) {
+    val c = Trip.colors
+    Box(
+        Modifier
+            .size(44.dp)
+            .clip(CircleShape)
+            .background(c.surface)
+            .border(1.dp, c.cardBorder, CircleShape)
+            .clickable(role = Role.Button, onClick = onClick)
+            .semantics { contentDescription = description },
+        contentAlignment = Alignment.Center,
+    ) {
+        Icon(icon, contentDescription = null, tint = c.ink, modifier = Modifier.size(22.dp))
     }
 }

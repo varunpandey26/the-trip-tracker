@@ -4,8 +4,6 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.ExperimentalLayoutApi
-import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -35,11 +33,12 @@ import com.thetriptracker.app.domain.model.Category
 import com.thetriptracker.app.domain.model.TripMember
 import com.thetriptracker.app.ui.components.CategoryBadge
 import com.thetriptracker.app.ui.components.EmptyState
-import com.thetriptracker.app.ui.components.PersonChip
+import com.thetriptracker.app.ui.components.SegmentedFilter
 import com.thetriptracker.app.ui.components.TripCard
 import com.thetriptracker.app.ui.expense.nameOf
 import com.thetriptracker.app.ui.expense.rememberNow
 import com.thetriptracker.app.ui.format.formatAgo
+import com.thetriptracker.app.ui.format.formatDayLabel
 import com.thetriptracker.app.ui.format.formatMoney
 import com.thetriptracker.app.ui.format.formatWhen
 import com.thetriptracker.app.ui.screens.ScreenScaffold
@@ -63,7 +62,6 @@ private const val SYNC_GAP_MS = 60_000L
  * The activity log (ui-screens.md, "Activity log"): every add, edit, delete and join, with old and
  * new values on edits. The log is only listened to while this screen is open.
  */
-@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun ActivityScreen(
     entries: List<AuditEntry>?,
@@ -76,19 +74,21 @@ fun ActivityScreen(
     val now = rememberNow()
     val c = Trip.colors
     ScreenScaffold(title = "Activity") {
-        FlowRow(horizontalArrangement = Arrangement.spacedBy(Space.s), verticalArrangement = Arrangement.spacedBy(Space.s)) {
-            Filter.entries.forEach { f -> PersonChip(f.label, selected = f == filter, strikeWhenOff = false, onClick = { filter = f }) }
-        }
+        SegmentedFilter(Filter.entries.map { it.label }, filter.ordinal, onSelect = { filter = Filter.entries[it] })
         if (entries == null) return@ScreenScaffold
         val shown = entries.filter { filter == Filter.ALL || it.filter() == filter }
         if (shown.isEmpty()) {
             EmptyState("Nothing here yet", "Every expense, edit and settlement shows up here.")
             return@ScreenScaffold
         }
-        TripCard(Modifier.fillMaxWidth()) {
-            shown.forEachIndexed { i, entry ->
-                if (i > 0) HorizontalDivider(color = c.hairline)
-                EntryRow(entry, members, categories, currency, myUid, now)
+        // Grouped by day, newest first: Today, Yesterday, 12 Dec.
+        shown.groupBy { formatDayLabel(it.at ?: now, now) }.forEach { (day, dayEntries) ->
+            Text(day, style = TripType.label, color = c.secondary, modifier = Modifier.padding(top = Space.s))
+            TripCard(Modifier.fillMaxWidth()) {
+                dayEntries.forEachIndexed { i, entry ->
+                    if (i > 0) HorizontalDivider(color = c.hairline, modifier = Modifier.padding(start = 52.dp))
+                    EntryRow(entry, members, categories, currency, myUid, now)
+                }
             }
         }
     }
@@ -127,6 +127,7 @@ private fun EntryRow(
 }
 
 private fun iconFor(entry: AuditEntry): ImageVector = when (entry.type) {
+    "trip_created" -> TripIcons.Map
     "member_joined", "nickname_changed" -> TripIcons.Users
     "joining_opened", "joining_closed" -> TripIcons.Lock
     else -> TripIcons.Activity

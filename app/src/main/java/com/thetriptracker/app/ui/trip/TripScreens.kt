@@ -50,7 +50,7 @@ import com.thetriptracker.app.domain.model.TripSummary
 import com.thetriptracker.app.domain.model.toMoney
 import com.thetriptracker.app.ui.MembersRoute
 import com.thetriptracker.app.ui.TripRoute
-import com.thetriptracker.app.ui.components.EmptyState
+import com.thetriptracker.app.ui.components.Avatar
 import com.thetriptracker.app.ui.components.Pill
 import com.thetriptracker.app.ui.components.TripCard
 import com.thetriptracker.app.ui.format.formatDay
@@ -97,28 +97,6 @@ class TripViewModel @Inject constructor(
     val summary: StateFlow<TripSummary?> = combine(trip, members, expenses) { t, m, e ->
         if (t == null) null else TripSummary.of(t.budgetMinor, m.map { it.toMoney() }, e.orEmpty())
     }.state(null)
-}
-
-@Composable
-internal fun CodeCard(trip: TripInfo, onShare: () -> Unit) {
-    val c = Trip.colors
-    TripCard(Modifier.fillMaxWidth()) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(Space.xs)) {
-                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Space.s)) {
-                    Text("Trip code", style = TripType.label, color = c.secondary)
-                    StatePill(trip.state)
-                }
-                Text(TripCode.format(trip.code), style = TripType.amount, color = c.ink)
-                if (!trip.joiningOpen && trip.state == TripState.ACTIVE) {
-                    Text("Joining is off", style = TripType.small, color = c.warning)
-                }
-            }
-            IconButton(onClick = onShare) {
-                Icon(TripIcons.Share, contentDescription = "Share the code", tint = c.primary)
-            }
-        }
-    }
 }
 
 internal fun shareCode(context: Context, trip: TripInfo) {
@@ -209,9 +187,7 @@ fun MembersScreen(onBack: () -> Unit, viewModel: MembersViewModel = hiltViewMode
 private fun MemberRow(m: TripMember, isMe: Boolean) {
     val c = Trip.colors
     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Space.m)) {
-        Box(Modifier.size(40.dp).background(c.primary.copy(alpha = 0.18f), CircleShape), contentAlignment = Alignment.Center) {
-            Text(initials(m.displayName), style = TripType.label, color = c.primary)
-        }
+        Avatar(m.displayName, highlighted = isMe)
         Column(Modifier.weight(1f)) {
             val nickname = if (m.nickname.isNotBlank()) " \"${m.nickname}\"" else ""
             val you = if (isMe) " (you)" else ""
@@ -221,7 +197,4 @@ private fun MemberRow(m: TripMember, isMe: Boolean) {
         if (m.role == MemberRole.ADMIN) Pill("Admin", c.primary.copy(alpha = 0.16f), c.primary)
     }
 }
-
-private fun initials(name: String): String =
-    name.split(' ').filter { it.isNotBlank() }.take(2).joinToString("") { it.first().uppercase() }.ifEmpty { "?" }
 

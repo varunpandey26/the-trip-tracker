@@ -18,6 +18,11 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.foundation.layout.size
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.material3.HorizontalDivider
+import com.thetriptracker.app.ui.components.SectionHeader
+import com.thetriptracker.app.ui.components.CircleIconButton
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -72,6 +77,9 @@ class TripListViewModel @Inject constructor(
     private val trips: TripRepository,
     auth: AuthRepository,
 ) : ViewModel() {
+
+    /** "Signed in as …" under the title (ui-screens.md, "Start and join"). */
+    val myName: String = auth.currentUser?.displayName.orEmpty()
 
     /** Null while the first snapshot loads. */
     val myTrips: StateFlow<List<TripInfo>?> =
@@ -128,11 +136,12 @@ fun TripListScreen(
 
     ScreenScaffold(
         title = "Your trips",
-        action = {
-            IconButton(onClick = onOpenSettings) {
-                Icon(TripIcons.Settings, contentDescription = "Settings", tint = Trip.colors.ink)
+        subtitle = {
+            if (viewModel.myName.isNotBlank()) {
+                Text("Signed in as ${viewModel.myName}", style = TripType.label, color = Trip.colors.secondary)
             }
         },
+        action = { CircleIconButton(TripIcons.Settings, "Settings", onOpenSettings) },
     ) {
         Row(horizontalArrangement = Arrangement.spacedBy(Space.s)) {
             PrimaryButton("Create trip", onClick = onCreate, modifier = Modifier.weight(1f))
@@ -143,7 +152,9 @@ fun TripListScreen(
             list == null -> Box(Modifier.fillMaxWidth().padding(Space.xl), contentAlignment = Alignment.Center) {
                 CircularProgressIndicator(color = Trip.colors.primary)
             }
-            list.isEmpty() -> EmptyState("Start your first trip", "Create one, or join with the code from a friend.")
+            list.isEmpty() -> TripCard(Modifier.fillMaxWidth()) {
+                EmptyState("Start your first trip", "Create one, or join with the code from a friend.")
+            }
             else -> {
                 Section("Active", list.filter { it.state == TripState.ACTIVE }, onOpenTrip)
                 Section("Closing", list.filter { it.state == TripState.CLOSING }, onOpenTrip)
@@ -154,7 +165,7 @@ fun TripListScreen(
 
     if (joining) {
         TripBottomSheet(onDismiss = { joining = false; viewModel.resetJoin() }) {
-            Text("Join a trip", style = TripType.screenTitle, color = Trip.colors.ink)
+            Text("Join a trip", style = TripType.sheetTitle, color = Trip.colors.ink)
             Text("Ask the trip creator for the 6-character code.", style = TripType.body, color = Trip.colors.secondary)
             TripTextField(
                 value = join.code,
@@ -172,7 +183,7 @@ fun TripListScreen(
 @Composable
 private fun Section(title: String, trips: List<TripInfo>, onOpen: (String) -> Unit) {
     if (trips.isEmpty()) return
-    Text(title, style = TripType.label, color = Trip.colors.secondary)
+    SectionHeader("$title · ${trips.size}")
     trips.forEach { TripRow(it, onClick = { onOpen(it.id) }) }
 }
 
@@ -180,22 +191,29 @@ private fun Section(title: String, trips: List<TripInfo>, onOpen: (String) -> Un
 private fun TripRow(trip: TripInfo, onClick: () -> Unit) {
     val c = Trip.colors
     TripCard(Modifier.fillMaxWidth().clip(Shapes.card).clickable(onClick = onClick)) {
-        Row(Modifier.fillMaxWidth()) {
-            if (trip.state == TripState.ACTIVE) {
-                // Teal left accent on active trips.
-                Box(Modifier.width(3.dp).height(44.dp).background(c.primary, Shapes.pill))
-                Spacer(Modifier.width(Space.m))
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Space.m)) {
+            // A teal pin tile for active trips, quiet for the rest.
+            val active = trip.state == TripState.ACTIVE
+            Box(
+                Modifier.size(48.dp).background(if (active) c.primary.copy(alpha = 0.16f) else c.hairline, Shapes.input),
+                contentAlignment = Alignment.Center,
+            ) {
+                Icon(TripIcons.Pin, contentDescription = null, tint = if (active) c.primary else c.secondary, modifier = Modifier.size(24.dp))
             }
-            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(Space.xs)) {
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Text(trip.name, style = TripType.title, color = c.ink, modifier = Modifier.weight(1f))
-                    StatePill(trip.state)
-                }
-                val started = trip.createdAt?.let { " · Started ${formatDay(it)}" }.orEmpty()
+            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                Text(trip.name, style = TripType.title, color = c.ink, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                val started = trip.createdAt?.let { " · ${formatDay(it)}" }.orEmpty()
                 val people = if (trip.memberCount == 1) "1 member" else "${trip.memberCount} members"
                 Text("$people$started", style = TripType.small, color = c.secondary)
-                Text("Budget ${formatMoney(trip.budgetMinor, trip.currency)}", style = TripType.money, color = c.ink)
             }
+            StatePill(trip.state)
+        }
+        Spacer(Modifier.height(Space.m))
+        HorizontalDivider(color = c.hairline)
+        Spacer(Modifier.height(12.dp))
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Text("Budget", style = TripType.label, color = c.secondary, modifier = Modifier.weight(1f))
+            Text(formatMoney(trip.budgetMinor, trip.currency), style = TripType.money, color = c.ink)
         }
     }
 }

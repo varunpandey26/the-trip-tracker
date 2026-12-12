@@ -35,9 +35,12 @@ object TripType {
     private val text = TextStyle(fontFamily = Inter, fontWeight = FontWeight.Normal)
     private const val TABULAR = "tnum"
 
+    /** The total on the dashboard and the amount being typed. */
+    val amountHero = heading.copy(fontSize = 40.sp, lineHeight = 46.sp, fontFeatureSettings = TABULAR)
     val amountLarge = heading.copy(fontSize = 32.sp, lineHeight = 38.sp, fontFeatureSettings = TABULAR)
     val amount = heading.copy(fontSize = 18.sp, lineHeight = 24.sp, fontFeatureSettings = TABULAR)
-    val screenTitle = heading.copy(fontSize = 22.sp, lineHeight = 28.sp)
+    val screenTitle = heading.copy(fontSize = 26.sp, lineHeight = 32.sp)
+    val sheetTitle = heading.copy(fontSize = 22.sp, lineHeight = 28.sp)
     val title = heading.copy(fontSize = 17.sp, lineHeight = 22.sp)
     val button = heading.copy(fontSize = 15.sp, lineHeight = 20.sp)
     val body = text.copy(fontSize = 15.sp, lineHeight = 21.sp)

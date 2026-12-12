@@ -1,6 +1,17 @@
 package com.thetriptracker.app.ui.expense
 
 import android.Manifest
+import com.thetriptracker.app.ui.components.Avatar
+import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.runtime.remember
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.IntrinsicSize
+import androidx.compose.foundation.text.BasicTextField
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
@@ -22,8 +33,6 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
-import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -92,7 +101,7 @@ fun ExpenseSheet(
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text(
                     if (form.editing == null) "Add expense" else "Edit expense",
-                    style = TripType.screenTitle,
+                    style = TripType.sheetTitle,
                     color = c.ink,
                     modifier = Modifier.weight(1f),
                 )
@@ -103,7 +112,7 @@ fun ExpenseSheet(
 
             AmountField(form.amountText, trip.currency, viewModel::onAmount)
 
-            Text("Category", style = TripType.label, color = c.secondary)
+            FieldLabel("Category")
             FlowRow(horizontalArrangement = Arrangement.spacedBy(Space.s), verticalArrangement = Arrangement.spacedBy(Space.s)) {
                 categories.forEach { cat ->
                     CategoryChip(cat, selected = cat.id == form.categoryId, onClick = { viewModel.onCategory(cat.id) })
@@ -129,13 +138,18 @@ fun ExpenseSheet(
                 keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences, imeAction = ImeAction.Done),
             )
 
-            Text("Paid by you", style = TripType.label, color = c.secondary)
+            FieldLabel("Paid by")
+            val me = members.firstOrNull { it.uid == myUid }
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Space.s)) {
+                Avatar(me?.displayName ?: "You", size = 32.dp, highlighted = true)
+                Text("You", style = TripType.bodyStrong, color = c.ink)
+            }
 
             val pool = viewModel.eligible(members)
             val preview = viewModel.splitPreview(trip.currency, members)
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Text("Split among", style = TripType.label, color = c.secondary, modifier = Modifier.weight(1f))
-                Text(splitLine(preview, trip.currency), style = TripType.label, color = c.ink)
+                FieldLabel("Split among", Modifier.weight(1f))
+                Text(splitLine(preview, trip.currency), style = TripType.label, color = c.primary)
             }
             FlowRow(horizontalArrangement = Arrangement.spacedBy(Space.s), verticalArrangement = Arrangement.spacedBy(Space.s)) {
                 pool.forEach { m ->
@@ -165,27 +179,47 @@ private fun splitLine(p: SplitPreview, currency: String): String {
     return "$count · $each each"
 }
 
+/** The amount, large and centred, with the currency symbol in front. */
 @Composable
 private fun AmountField(text: String, currency: String, onChange: (String) -> Unit) {
     val c = Trip.colors
-    OutlinedTextField(
-        value = text,
-        onValueChange = onChange,
-        textStyle = TripType.amountLarge.copy(color = c.ink),
-        prefix = { Text(currencySymbol(currency), style = TripType.amountLarge, color = c.secondary) },
-        placeholder = { Text("0", style = TripType.amountLarge, color = c.muted) },
-        singleLine = true,
-        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal, imeAction = ImeAction.Next),
-        shape = Shapes.input,
-        modifier = Modifier.fillMaxWidth().semantics { contentDescription = "Amount" },
-        colors = OutlinedTextFieldDefaults.colors(
-            focusedContainerColor = c.surface,
-            unfocusedContainerColor = c.surface,
-            focusedBorderColor = c.primary,
-            unfocusedBorderColor = c.hairline,
-            cursorColor = c.primary,
-        ),
-    )
+    val focus = remember { FocusRequester() }
+    Column(
+        Modifier
+            .fillMaxWidth()
+            .background(c.surface, Shapes.card)
+            .border(1.dp, c.cardBorder, Shapes.card)
+            .padding(vertical = Space.m, horizontal = Space.m),
+        horizontalAlignment = Alignment.CenterHorizontally,
+    ) {
+        Text("Amount", style = TripType.label, color = c.secondary)
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.Center) {
+            Text(currencySymbol(currency), style = TripType.amountHero, color = if (text.isEmpty()) c.muted else c.secondary)
+            Spacer(Modifier.width(Space.xs))
+            BasicTextField(
+                value = text,
+                onValueChange = onChange,
+                textStyle = TripType.amountHero.copy(color = c.ink),
+                singleLine = true,
+                cursorBrush = SolidColor(c.primary),
+                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal, imeAction = ImeAction.Next),
+                modifier = Modifier.width(IntrinsicSize.Min).widthIn(min = 28.dp).focusRequester(focus).semantics { contentDescription = "Amount" },
+                decorationBox = { inner ->
+                    Box {
+                        if (text.isEmpty()) Text("0", style = TripType.amountHero, color = c.muted)
+                        inner()
+                    }
+                },
+            )
+        }
+    }
+    LaunchedEffect(Unit) { if (text.isEmpty()) focus.requestFocus() }
+}
+
+/** The automatic location (docs/location.md): shown, never editable. */
+@Composable
+private fun FieldLabel(text: String, modifier: Modifier = Modifier) {
+    Text(text, style = TripType.label, color = Trip.colors.secondary, modifier = modifier.padding(top = Space.xs))
 }
 
 /** The automatic location (docs/location.md): shown, never editable. */
@@ -200,9 +234,14 @@ private fun LocationLine(form: ExpenseForm) {
         else -> "Location not captured · it saves without it"
     }
     val found = (editing?.location ?: form.fix) != null
-    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Space.s)) {
+    Row(
+        Modifier.fillMaxWidth().background(if (found) c.primary.copy(alpha = 0.1f) else c.hairline.copy(alpha = 0.5f), Shapes.pill).padding(horizontal = Space.m, vertical = 10.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(Space.s),
+    ) {
         Icon(TripIcons.Pin, contentDescription = null, tint = if (found) c.primary else c.muted, modifier = Modifier.size(18.dp))
-        Text(text, style = TripType.small, color = if (found) c.ink else c.muted)
+        Text(text, style = TripType.label, color = if (found) c.ink else c.secondary, modifier = Modifier.weight(1f))
+        Text("Auto", style = TripType.small, color = c.muted)
     }
 }
 
