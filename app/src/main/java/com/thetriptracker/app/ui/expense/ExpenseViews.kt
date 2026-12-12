@@ -21,6 +21,8 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.thetriptracker.app.domain.model.Category
@@ -96,7 +98,14 @@ fun ExpenseRow(
                     Text("Waiting to sync", style = TripType.small, color = c.pending)
                 }
             } else {
-                Text(formatAgo(expense.createdAt, now), style = TripType.small, color = c.muted)
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(3.dp),
+                    modifier = Modifier.semantics(mergeDescendants = true) { contentDescription = "Synced, ${formatAgo(expense.createdAt, now)}" },
+                ) {
+                    Icon(TripIcons.Check, contentDescription = null, tint = c.muted, modifier = Modifier.size(12.dp))
+                    Text(formatAgo(expense.createdAt, now), style = TripType.small, color = c.muted)
+                }
             }
         }
     }
@@ -130,7 +139,7 @@ fun ExpenseDetailSheet(
         if (expense.note.isNotBlank()) Text(expense.note, style = TripType.body, color = c.ink)
 
         DetailLine("Paid by", nameOf(expense.paidBy, members, myUid))
-        DetailLine("Added", formatWhen(expense.createdAt, now) + if (expense.pending) " · waiting to sync" else "")
+        DetailLine("Added", formatWhen(expense.createdAt, now) + if (expense.pending) " · waiting to sync" else " · synced")
         DetailLine("Where", expense.place ?: if (expense.location != null) "Location captured" else "Location not captured")
 
         Text("Split among ${expense.participants.size}", style = TripType.label, color = c.secondary)

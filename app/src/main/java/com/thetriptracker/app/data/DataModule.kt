@@ -2,7 +2,9 @@ package com.thetriptracker.app.data
 
 import android.content.Context
 import com.thetriptracker.app.data.device.DeviceSettings
+import com.thetriptracker.app.data.expenses.Outbox
 import com.thetriptracker.app.data.json.JsonFileStore
+import com.thetriptracker.app.data.network.ConnectivityMonitor
 import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn
@@ -24,6 +26,14 @@ object DataModule {
     @Provides
     @Singleton
     fun jsonFileStore(@ApplicationContext context: Context) = JsonFileStore(File(context.filesDir, "data"))
+
+    @Provides
+    @Singleton
+    fun outbox(store: JsonFileStore) = Outbox(store, Dispatchers.IO)
+
+    @Provides
+    @Singleton
+    fun connectivity(@ApplicationContext context: Context) = ConnectivityMonitor(context)
 
     @Provides
     @Singleton

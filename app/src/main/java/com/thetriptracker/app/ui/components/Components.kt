@@ -313,3 +313,34 @@ fun CircleIconButton(icon: ImageVector, description: String, onClick: () -> Unit
         Icon(icon, contentDescription = null, tint = c.ink, modifier = Modifier.size(22.dp))
     }
 }
+
+enum class BannerTone { NEUTRAL, WARNING }
+
+/**
+ * A full-width strip under the status bar: offline, waiting to sync, refused entries
+ * (docs/ui-screens.md, "Banners"). Grey for status, amber for something the person should know.
+ */
+@Composable
+fun StatusBanner(icon: ImageVector, text: String, tone: BannerTone = BannerTone.NEUTRAL, action: String? = null, onAction: () -> Unit = {}) {
+    val c = Trip.colors
+    val (bg, fg) = when (tone) {
+        BannerTone.NEUTRAL -> c.hairline to c.ink
+        BannerTone.WARNING -> c.warning.copy(alpha = 0.18f) to c.ink
+    }
+    Row(
+        Modifier.fillMaxWidth().background(bg).padding(horizontal = 20.dp, vertical = 10.dp).semantics(mergeDescendants = true) {},
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(Space.s),
+    ) {
+        Icon(icon, contentDescription = null, tint = if (tone == BannerTone.WARNING) c.warning else c.secondary, modifier = Modifier.size(18.dp))
+        Text(text, style = TripType.label, color = fg, modifier = Modifier.weight(1f))
+        if (action != null) {
+            Text(
+                action,
+                style = TripType.label,
+                color = c.primary,
+                modifier = Modifier.clip(Shapes.pill).clickable(onClick = onAction).padding(horizontal = Space.s, vertical = Space.xs),
+            )
+        }
+    }
+}

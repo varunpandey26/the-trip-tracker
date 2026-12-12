@@ -4,6 +4,7 @@
     <!-- Permissions are added in the phase that needs them. Internet comes from the Firebase libraries. -->
 
     <!-- Location of each expense, taken only when an expense is added (docs/location.md). -->
+    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
     <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
     <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
 
