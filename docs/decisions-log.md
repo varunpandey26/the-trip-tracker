@@ -184,6 +184,17 @@ The owner built another app ("thenummus") in native Kotlin, found it smooth and 
 ## Phase 21 — Before Phase 4 (Dec 2026)
 137. **No joining while closing** (open item 1): the trip code works only while the trip is active. Once the admin ends the trip, the server rejects joins.
 138. **Removed member who is owed money** (open item 2): the removed member gets no access. The admin handles each line that pays them and chooses to **Settle** it on their behalf or leave it open; an open line still blocks closing. (Supersedes the recommendation of limited access for removed members.)
+139. **Rejoining after re-approval** (owner decision): the member comes back **as before**. Same join date and place in the join order; their expenses and shares count again; lines settled when they were removed stay settled.
+
+## Phase 22 — Phase 4 build (Dec 2026)
+140. The trip document keeps `memberUids` (current members) and `joinOrder` (everyone who ever joined, in order), written only by functions, so the security rules can check membership without extra reads.
+141. Every new expense stores `joinSeq` (how many people had joined when it was made). The rules allow only people within that count as participants, so a late joiner can never be added to an older expense, also on edit. Removed members may stay on old expenses but cannot be added.
+142. Settlement taps ("I've paid", "Received", "Not received", "Retry") are written by the phone so they queue offline; the rules allow only the debtor to claim and only the person owed to decide, while the trip is active or closing. A rejected claim is retried on the same line.
+143. Force-settle and settling a line for a removed member are one admin function (`settleLine`). It settles exactly the current who-pays-whom line and reuses a waiting claim for it if there is one.
+144. Removing a member who is square needs no choice; their shares stay. "Split between others" is offered only to people who owe, "pay back through settlements" only to people who are owed, "settled outside" to both.
+145. `summary/current` (total, paid per person, per category, count) is updated by the expense trigger from the difference each write makes, with a marker per event so a retry never counts twice. Budget alerts that become due are marked fired there; sending them as push notifications comes with the notifications phase.
+146. Notes for the closed-trip section (removals, force-settled lines, lines settled for a removed member) are stored in `trips/{id}/notes`.
+147. Receipt photos: `trips/{tripId}/receipts/{expenseId}/{file}`, readable by members, uploaded only by the payer while active, images only, at most 1 MB.
 
 ## Process rule from the owner
 **Do not implement or create application code until the owner specifically asks.** Discussion and understanding come first. (The owner asked development to start in Oct 2026. Large steps, such as removing the Expo code, still wait for an explicit yes.)

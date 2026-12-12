@@ -28,7 +28,7 @@ Transitions:
 - Anyone with the code can join **at any time, including mid-trip**.
 - Member display name = **Google name** (from the account at sign-in; not editable in the app), with an **optional nickname**. The nickname is **one per person for all trips**, set and changed any time in **Settings → Profile**; each change is logged in the trips the person is in.
 - A **late joiner** is **not charged** for expenses logged before they joined and **cannot be added** to those older expenses. Only expenses created after joining can include them. Their budget share counts from when they join (budget share recalculates live, see `budget-and-alerts.md`).
-- A **removed member who tries to rejoin with the code is blocked** until the admin re-approves them.
+- A **removed member who tries to rejoin with the code is blocked** until the admin re-approves them. After re-approval they join with the code (while the trip is active and joining is on) and come back **as before**: same join date, their expenses and shares count again, and lines settled when they were removed stay settled (decided Dec 2026).
 - **Members cannot leave on their own.** Only the admin can remove a member.
 
 ## Roles

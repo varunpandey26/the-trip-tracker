@@ -16,8 +16,8 @@ Use the **Blaze (pay-as-you-go) plan**. It requires a billing card but keeps the
 | Plan | Blaze, **$5 budget** with 50/90/100% email alerts (alerts only email; they do not stop spending) |
 | Firestore | `(default)` database, Standard edition, **`asia-south1` (Mumbai)**, chosen for faster live updates in India; location cannot change |
 | Storage | Bucket `the-trip-tracker-dev.firebasestorage.app` in **`us-central1`** (needed for the free 5 GB) |
-| Rules | Firestore: Phase 2 read-only rules (members read their trip; every write goes through Functions); Storage still locked. Full rules in Phase 4 |
-| Cloud Functions | `createTrip`, `joinTrip`, `setNickname`, `setJoining` (Node 22, 2nd gen, **`asia-south1`** next to Firestore, max 10 instances); container images kept 1 day |
+| Rules | Phase 4 rules: members read their trip; phones write only their own expenses and settlement taps; everything else through Functions. Storage: receipt photos for members, uploads by the payer only |
+| Cloud Functions | `createTrip`, `joinTrip`, `setNickname`, `setJoining`, `addCategory`, `removeMember`, `reapproveMember`, `transferAdmin`, `endTrip`, `closeTrip`, `settleLine`, `setBudget`, `resetBudget`; triggers `onExpenseWritten`, `onSettlementWritten` (Node 22, 2nd gen, **`asia-south1`** next to Firestore, max 10 instances); container images kept 1 day |
 | Indexes | Collection-group index on `members.uid` (the trip list) |
 | Auth | Google sign-in only |
 | Android app | `com.thetriptracker.app` with the debug key's SHA-1 and SHA-256 |
