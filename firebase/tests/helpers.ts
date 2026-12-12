@@ -12,10 +12,11 @@ const HOST = '127.0.0.1';
 
 export async function testEnvironment(): Promise<RulesTestEnvironment> {
   // Compiled to firebase/tests/lib/, so the rules are two folders up.
-  const rulesPath = join(__dirname, '..', '..', 'firestore.rules');
+  const rules = (name: string) => readFileSync(join(__dirname, '..', '..', name), 'utf8');
   return initializeTestEnvironment({
     projectId: PROJECT,
-    firestore: { host: HOST, port: 8080, rules: readFileSync(rulesPath, 'utf8') },
+    firestore: { host: HOST, port: 8080, rules: rules('firestore.rules') },
+    storage: { host: HOST, port: 9199, rules: rules('storage.rules') },
   });
 }
 

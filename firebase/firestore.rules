@@ -1,46 +1,66 @@
 rules_version = '2';
 
-// Rules (docs/data-model.md, "Security rules intent"). Most writes go through Cloud Functions
-// (admin rights, so these rules don't apply to them). Phones write only their own expenses
-// (Phase 3), so that works offline. Phase 4 completes the rules. Anything not listed is denied.
+// Security rules (docs/data-model.md, "Security rules intent"). Admin actions, joining, state
+// changes and audit entries go through Cloud Functions (admin rights, so these rules don't apply to
+// them). Phones write only their own expenses and their own settlement taps, so those work offline.
+// Anything not listed here is denied. Every rule has emulator tests in firebase/tests.
+//
+// The trip document keeps two lists the rules need (written only by Cloud Functions):
+//   memberUids  the current members (removed ones are taken out)
+//   joinOrder   everyone who ever joined, in join order (a re-approved member keeps their place)
 service cloud.firestore {
   match /databases/{database}/documents {
     function signedIn() {
       return request.auth != null;
     }
 
-    function myMembership(tripId) {
-      return /databases/$(database)/documents/trips/$(tripId)/members/$(request.auth.uid);
-    }
-
-    // A current member: has a member document and was not removed.
-    function isMember(tripId) {
-      return signedIn()
-        && exists(myMembership(tripId))
-        && get(myMembership(tripId)).data.removedAt == null;
-    }
-
     function trip(tripId) {
       return get(/databases/$(database)/documents/trips/$(tripId)).data;
     }
 
+    // A current member: in the trip's member list. Removed members lose all access to the live
+    // trip (they keep the snapshot on their phone).
+    function isMember(tripId) {
+      return signedIn() && request.auth.uid in trip(tripId).get('memberUids', []);
+    }
+
     // The fields of an expense (docs/data-model.md, "expenses"). Amounts are whole minor units.
+    // joinSeq: how many people had joined the trip when the expense was made, so later joiners
+    // can never be put on it (docs/trip-lifecycle.md, "Joining").
     function validExpense(d) {
       return d.keys().hasOnly(['paidBy', 'amountMinor', 'categoryId', 'note', 'participants', 'sharesMinor',
-            'createdAt', 'createdAtDevice', 'updatedAtDevice', 'location', 'locationNote', 'place', 'deleted'])
+            'createdAt', 'createdAtDevice', 'updatedAtDevice', 'location', 'locationNote', 'place', 'deleted', 'joinSeq'])
         && d.keys().hasAll(['paidBy', 'amountMinor', 'categoryId', 'note', 'participants', 'sharesMinor',
-            'createdAt', 'createdAtDevice', 'updatedAtDevice', 'location', 'locationNote', 'place', 'deleted'])
+            'createdAt', 'createdAtDevice', 'updatedAtDevice', 'location', 'locationNote', 'place', 'deleted', 'joinSeq'])
         && d.amountMinor is int && d.amountMinor > 0 && d.amountMinor <= 100000000000000
         && d.categoryId is string && d.categoryId.size() > 0 && d.categoryId.size() <= 40
         && d.note is string && d.note.size() <= 200
         && d.participants is list && d.participants.size() >= 1 && d.participants.size() <= 50
+        && d.participants.toSet().size() == d.participants.size()
         && d.sharesMinor is map
+        && d.sharesMinor.keys().toSet() == d.participants.toSet()
         && d.createdAtDevice is int
         && (d.updatedAtDevice == null || d.updatedAtDevice is int)
         && (d.location == null || d.location is map)
         && (d.locationNote == null || d.locationNote == 'not captured')
         && (d.place == null || (d.place is string && d.place.size() <= 80))
-        && d.deleted is bool;
+        && d.deleted is bool
+        && d.joinSeq is int && d.joinSeq >= 1;
+    }
+
+    // People who had joined by the time an expense with this joinSeq was made.
+    function joinedBy(t, joinSeq) {
+      return t.joinOrder[0:joinSeq].toSet();
+    }
+
+    // A settlement tap ("I've paid", "Received", "Not received"). Statuses: claimed, confirmed,
+    // rejected, force_settled (docs/settlements.md).
+    function validSettlement(d) {
+      return d.keys().hasOnly(['fromUid', 'toUid', 'amountMinor', 'status', 'createdAt', 'createdAtDevice',
+            'decidedAt', 'decidedBy', 'onBehalfOf'])
+        && d.fromUid is string && d.toUid is string && d.fromUid != d.toUid
+        && d.amountMinor is int && d.amountMinor > 0 && d.amountMinor <= 100000000000000
+        && d.createdAtDevice is int;
     }
 
     // Your own profile (nickname). Written by setNickname.
@@ -49,6 +69,7 @@ service cloud.firestore {
     }
 
     match /trips/{tripId} {
+      // Trip, members, categories and the summary are written only by Cloud Functions.
       allow read: if isMember(tripId);
 
       match /members/{memberId} {
@@ -56,6 +77,7 @@ service cloud.firestore {
       }
 
       // Members add and change only their own expenses, and only while the trip is active.
+      // Closing and closed trips reject every expense write, so late offline syncs fail here.
       // Delete is a soft delete (deleted: true); where, when and who paid never change.
       match /expenses/{expenseId} {
         allow read: if isMember(tripId);
@@ -64,14 +86,59 @@ service cloud.firestore {
           && validExpense(request.resource.data)
           && request.resource.data.paidBy == request.auth.uid
           && request.resource.data.createdAt == request.time
-          && request.resource.data.deleted == false;
+          && request.resource.data.deleted == false
+          && request.resource.data.joinSeq <= trip(tripId).joinOrder.size()
+          && request.resource.data.participants.toSet().hasOnly(trip(tripId).memberUids)
+          && request.resource.data.participants.toSet().hasOnly(joinedBy(trip(tripId), request.resource.data.joinSeq));
         allow update: if isMember(tripId)
           && trip(tripId).state == 'active'
           && resource.data.paidBy == request.auth.uid
           && resource.data.deleted == false
           && validExpense(request.resource.data)
           && request.resource.data.diff(resource.data).unchangedKeys().hasAll(
-               ['paidBy', 'createdAt', 'createdAtDevice', 'location', 'locationNote', 'place']);
+               ['paidBy', 'createdAt', 'createdAtDevice', 'location', 'locationNote', 'place', 'joinSeq'])
+          // Someone added on edit must be a current member who had joined when the expense was made.
+          && request.resource.data.participants.toSet().difference(resource.data.participants.toSet())
+               .hasOnly(trip(tripId).memberUids)
+          && request.resource.data.participants.toSet().difference(resource.data.participants.toSet())
+               .hasOnly(joinedBy(trip(tripId), resource.data.joinSeq));
+      }
+
+      // Settlement taps queue offline, so phones write them directly, while active or closing.
+      //  - The debtor taps "I've paid" (creates a claim), or "Retry" on a rejected claim.
+      //  - Only the person owed taps "Received" or "Not received".
+      //  - Force-settle and the admin settling a line owed to a removed member go through
+      //    Cloud Functions.
+      match /settlements/{settlementId} {
+        allow read: if isMember(tripId);
+        allow create: if isMember(tripId)
+          && trip(tripId).state in ['active', 'closing']
+          && validSettlement(request.resource.data)
+          && request.resource.data.fromUid == request.auth.uid
+          && request.resource.data.toUid in trip(tripId).joinOrder
+          && request.resource.data.status == 'claimed'
+          && request.resource.data.createdAt == request.time
+          && request.resource.data.decidedAt == null
+          && request.resource.data.decidedBy == null
+          && request.resource.data.onBehalfOf == null;
+        allow update: if isMember(tripId)
+          && trip(tripId).state in ['active', 'closing']
+          && validSettlement(request.resource.data)
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'decidedAt', 'decidedBy'])
+          && (
+            // The person owed decides on a waiting claim.
+            (resource.data.status == 'claimed'
+              && request.resource.data.status in ['confirmed', 'rejected']
+              && resource.data.toUid == request.auth.uid
+              && request.resource.data.decidedBy == request.auth.uid
+              && request.resource.data.decidedAt == request.time)
+            // The debtor tries again after "Not received".
+            || (resource.data.status == 'rejected'
+              && request.resource.data.status == 'claimed'
+              && resource.data.fromUid == request.auth.uid
+              && request.resource.data.decidedBy == null
+              && request.resource.data.decidedAt == null)
+          );
       }
 
       // Custom categories: written by the addCategory function.
@@ -79,7 +146,18 @@ service cloud.firestore {
         allow read: if isMember(tripId);
       }
 
+      // Append-only, written by Cloud Functions and triggers only.
       match /auditLog/{entryId} {
+        allow read: if isMember(tripId);
+      }
+
+      // Notes for the closed-trip section (removals, force-settled lines), written by functions.
+      match /notes/{noteId} {
+        allow read: if isMember(tripId);
+      }
+
+      // Server-maintained totals (summary/current) for cheap loading and alerts.
+      match /summary/{docId} {
         allow read: if isMember(tripId);
       }
     }

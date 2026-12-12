@@ -27,13 +27,14 @@ const stored = {
   locationNote: null,
   place: 'Calangute',
   deleted: false,
+  joinSeq: 3,
 };
 
 beforeEach(async () => {
   await env.clearFirestore();
   await env.withSecurityRulesDisabled(async (ctx) => {
     const db = ctx.firestore();
-    await setDoc(doc(db, 'trips/t1'), { name: 'Goa', state: 'active', adminUid: 'alice' });
+    await setDoc(doc(db, 'trips/t1'), { name: 'Goa', state: 'active', adminUid: 'alice', memberUids: ['alice', 'dave'], joinOrder: ['alice', 'bob', 'dave'] });
     await setDoc(doc(db, 'trips/t1/members/alice'), { uid: 'alice', role: 'admin', removedAt: null });
     await setDoc(doc(db, 'trips/t1/members/dave'), { uid: 'dave', role: 'member', removedAt: null });
     await setDoc(doc(db, 'trips/t1/members/bob'), { uid: 'bob', role: 'member', removedAt: 123 });
@@ -60,6 +61,7 @@ function fresh(paidBy: string, extra: Record<string, unknown> = {}) {
     locationNote: 'not captured',
     place: null,
     deleted: false,
+    joinSeq: 3,
     ...extra,
   };
 }

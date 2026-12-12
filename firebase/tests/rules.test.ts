@@ -17,7 +17,7 @@ beforeEach(async () => {
   await env.clearFirestore();
   await env.withSecurityRulesDisabled(async (ctx) => {
     const db = ctx.firestore();
-    await setDoc(doc(db, 'trips/t1'), { name: 'Goa', state: 'active', adminUid: 'alice', code: 'ABCDEF', joiningOpen: true });
+    await setDoc(doc(db, 'trips/t1'), { name: 'Goa', state: 'active', adminUid: 'alice', code: 'ABCDEF', joiningOpen: true, memberUids: ['alice'], joinOrder: ['alice', 'bob'] });
     await setDoc(doc(db, 'trips/t1/members/alice'), { uid: 'alice', role: 'admin', removedAt: null });
     await setDoc(doc(db, 'trips/t1/members/bob'), { uid: 'bob', role: 'member', removedAt: 123 });
     await setDoc(doc(db, 'trips/t1/auditLog/a1'), { type: 'trip_created', actorUid: 'alice' });

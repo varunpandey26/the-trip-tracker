@@ -98,6 +98,7 @@ test('adding, editing and deleting an expense each leave one audit entry with ol
     locationNote: 'not captured',
     place: null,
     deleted: false,
+    joinSeq: 2,
   });
   const [added] = await auditEntry(alice, tripId, 'x1', 'expense_added');
   assert.equal(added!.actorUid, dave.uid);

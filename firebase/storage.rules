@@ -1,8 +1,29 @@
 rules_version = '2';
 
-// Locked: receipt photo rules are written in Phase 4 and finished in Phase 7.
+// Receipt photos (docs/data-model.md, docs/firebase-and-costing.md): one folder per expense,
+// trips/{tripId}/receipts/{expenseId}/{file}. Members of the trip may look at them; only the
+// person who paid may add or replace one, while the trip is active. Photos are compressed on the
+// phone to about 300 KB, so anything over 1 MB or not an image is refused. The app side of
+// receipts arrives in Phase 7. Everything else is locked.
 service firebase.storage {
   match /b/{bucket}/o {
+    function tripDoc(tripId) {
+      return firestore.get(/databases/(default)/documents/trips/$(tripId)).data;
+    }
+
+    function isMember(tripId) {
+      return request.auth != null && request.auth.uid in tripDoc(tripId).get('memberUids', []);
+    }
+
+    match /trips/{tripId}/receipts/{expenseId}/{fileName} {
+      allow read: if isMember(tripId);
+      allow create, update: if isMember(tripId)
+        && tripDoc(tripId).state == 'active'
+        && firestore.get(/databases/(default)/documents/trips/$(tripId)/expenses/$(expenseId)).data.paidBy == request.auth.uid
+        && request.resource.size <= 1024 * 1024
+        && request.resource.contentType.matches('image/.*');
+    }
+
     match /{allPaths=**} {
       allow read, write: if false;
     }
