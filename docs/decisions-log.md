@@ -181,5 +181,9 @@ The owner built another app ("thenummus") in native Kotlin, found it smooth and 
 135. Location: the fix is taken when the add-expense sheet opens (last known if under 2 minutes, plus a fresh fix if it arrives in time). Saving never waits for it. The town name is looked up while the sheet is open and saved only if it is ready.
 136. Receipts stay out of Phase 3 (they come with Phase 6/7 as planned).
 
+## Phase 21 — Before Phase 4 (Dec 2026)
+137. **No joining while closing** (open item 1): the trip code works only while the trip is active. Once the admin ends the trip, the server rejects joins.
+138. **Removed member who is owed money** (open item 2): the removed member gets no access. The admin handles each line that pays them and chooses to **Settle** it on their behalf or leave it open; an open line still blocks closing. (Supersedes the recommendation of limited access for removed members.)
+
 ## Process rule from the owner
 **Do not implement or create application code until the owner specifically asks.** Discussion and understanding come first. (The owner asked development to start in Oct 2026. Large steps, such as removing the Expo code, still wait for an explicit yes.)

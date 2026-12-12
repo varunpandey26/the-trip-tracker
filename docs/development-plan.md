@@ -48,7 +48,7 @@ The money engine lives in Kotlin (`app/.../domain/money`) and is ported to TypeS
 | 0 | App icon artwork direction (can be placeholder). Icon set is decided (Tabler as vector drawables) |
 | 1 | Exact rounding algorithm (item 11); tie-break rule for who-pays-whom (item 12) |
 | 2 | ~~Trip code format and design (items 9, 10); nickname editing (item 6)~~ all decided |
-| 4 | Joining during the closing state (item 1); how a removed member who is owed money confirms receipt (item 2) |
+| 4 | ~~Joining during the closing state (item 1); how a removed member who is owed money confirms receipt (item 2)~~ resolved Dec 2026 |
 | 6 | Force-settle confirmation prompt (item 4); warn/notify on edits after a confirmed settlement (item 5) |
 | 8 | Early deletion when everyone has backed up (item 3); Drive quota behaviour (item 13); receipts in Drive (item 14); OAuth Testing-mode token behaviour (item 15); PDF map decision (item 8) |
 | 7 | Widget contents (item 27) |

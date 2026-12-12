@@ -13,7 +13,9 @@ Transitions:
 - There is **no reopening** (the Firebase room is deleted after the lock, so reopening is impossible by design).
 - There is no "paused" state.
 
-> Interpretation note: the owner said "no additions or removals are allowed" in the closing state. This is documented as: no expense additions/edits/deletions and no member removals. Whether new people may *join* during closing is **OPEN** (see `open-items.md`).
+> Interpretation note: the owner said "no additions or removals are allowed" in the closing state. This is documented as: no expense additions/edits/deletions and no member removals.
+
+**Nobody can join a closing or closed trip** (decided Dec 2026). The code works only while the trip is active; the server rejects a join once the admin has ended the trip.
 
 ## Creating a trip
 - Fields: **trip name** and **estimated budget** only. No end date, no photo.
@@ -57,6 +59,7 @@ Redistribution rule ("split between others"):
 - If an expense was shared by everyone (the default), the removed person's share goes to **all remaining members**.
 - If an expense was shared among 3 people (including the removed person), it goes to the other 2.
 - If the removed member is **owed** money (positive balance), the same two options appear: "others pay them back through settlements" or "already settled, remove".
+- A removed member has **no access** to the trip afterwards, so they cannot tap "Received". The **admin** handles every line that pays a removed member: for each one the admin chooses **Settle** (confirms it on their behalf) or leaves it open (see `settlements.md`).
 - Anything left over for settlement after removal is recorded as a **note in the closed-trip section** of the dashboard ("Rohan was removed. ₹1,200 of his share was split between Varun and Anika").
 
 What stays after removal:

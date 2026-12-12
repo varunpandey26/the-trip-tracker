@@ -3,8 +3,8 @@
 Things **not yet decided**. Do not invent answers; ask the owner. A recommendation is given for each.
 
 ## Product / rules
-1. **Joining during the closing state.** Owner said no additions or removals in closing. Can new people still *join* a trip that is closing? *Recommendation:* no; joining only while active.
-2. **Removed member who is owed money.** They are no longer in the live trip, so how do they confirm "Received"? *Recommendation:* removed members who are owed money can still confirm receipt for their pending lines (limited access), or the admin can force-settle.
+1. ~~Joining during the closing state~~ — **RESOLVED** Dec 2026: no. Joining works only while the trip is active; once the admin ends the trip (closing), the code no longer lets anyone join.
+2. ~~Removed member who is owed money~~ — **RESOLVED** Dec 2026: the removed member gets no access. The admin handles their pending lines and chooses, per line, to settle it or leave it open (see `settlements.md`).
 3. **Early deletion.** If every member has already backed up, may the Firebase room be deleted before the 7 days end? *Recommendation:* yes, once all active members confirm backup, but still keep the room at least a short grace period; otherwise wait the full 7 days.
 4. **Force-settle confirmation prompt.** Proposed to reuse the 3-second faded OK pattern. Confirm.
 5. **Edit/delete after a settlement line was already confirmed.** Behaviour is defined (recompute), but check whether the UI should warn the editor and notify the affected people. *Recommendation:* warn and notify.

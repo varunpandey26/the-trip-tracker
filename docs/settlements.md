@@ -21,6 +21,12 @@ Rules:
 - A rejected claim stays visible with a Rejected status and a Retry button. No notes or dispute messages.
 - A pending request is visible to everyone in the trip.
 
+## Lines owed to a removed member
+- A removed member cannot open the trip, so they cannot confirm "Received" (decided Dec 2026).
+- The **admin** confirms these lines instead. Each line that pays a removed member shows the admin a **Settle** option; the admin taps it once they know the money was paid, or leaves the line open.
+- A line the admin settles counts as confirmed, is recorded as settled by the admin for the removed member, and appears in the activity log.
+- An open line still blocks closing, like any other unconfirmed line.
+
 ## Force-settle
 - If a person owed never confirms, the **admin (creator) can force-settle** that debt.
 - Needs a connection and a confirmation prompt. **PROPOSED:** same pattern as admin transfer (OK button faded for 3 seconds).
