@@ -1,5 +1,17 @@
 package com.thetriptracker.app.ui.trip
 
+import androidx.compose.ui.text.style.TextAlign
+import com.thetriptracker.app.ui.components.Banner
+import com.thetriptracker.app.ui.components.BannerKind
+import com.thetriptracker.app.ui.components.PrimaryButton
+import com.thetriptracker.app.ui.components.QuietButton
+import com.thetriptracker.app.ui.components.SecondaryButton
+import com.thetriptracker.app.ui.components.TripBottomSheet
+import com.thetriptracker.app.ui.format.formatAgo
+import kotlinx.coroutines.FlowPreview
+import kotlinx.coroutines.flow.debounce
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.update
 import android.content.Context
 import android.content.Intent
 import androidx.compose.foundation.background
@@ -75,11 +87,12 @@ import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import javax.inject.Inject
 
+@OptIn(FlowPreview::class)
 /** The open trip, shared by the tab screens. Totals are computed here on the phone (instant, offline too). */
 @HiltViewModel
 class TripViewModel @Inject constructor(
     savedState: SavedStateHandle,
-    trips: TripRepository,
+    private val trips: TripRepository,
     private val expenseRepository: ExpenseRepository,
     auth: AuthRepository,
     connectivity: ConnectivityMonitor,
@@ -110,6 +123,21 @@ class TripViewModel @Inject constructor(
     val summary: StateFlow<TripSummary?> = combine(trip, members, expenses) { t, m, e ->
         if (t == null) null else TripSummary.of(t.budgetMinor, m.map { it.toMoney() }, e.orEmpty())
     }.state(null)
+
+    init {
+        // Report my waiting count for the admin's end-trip gate whenever it changes while online.
+        val uid = myUid
+        if (uid != null) {
+            viewModelScope.launch {
+                combine(online, pendingCount, trip) { o, p, t -> Triple(o, p, t?.state) }
+                    .debounce(2_000)
+                    .distinctUntilChanged()
+                    .collect { (o, p, state) ->
+                        if (o && (state == TripState.ACTIVE || state == TripState.CLOSING)) trips.reportSync(tripId, uid, p)
+                    }
+            }
+        }
+    }
 }
 
 internal fun shareCode(context: Context, trip: TripInfo) {
@@ -118,7 +146,7 @@ internal fun shareCode(context: Context, trip: TripInfo) {
     context.startActivity(Intent.createChooser(send, "Share the trip code"))
 }
 
-data class MembersUi(val busy: Boolean = false, val error: String? = null)
+data class MembersUi(val busy: Boolean = false, val error: String? = null, val endSheetOpen: Boolean = false)
 
 @HiltViewModel
 class MembersViewModel @Inject constructor(
@@ -135,15 +163,26 @@ class MembersViewModel @Inject constructor(
     private val _ui = MutableStateFlow(MembersUi())
     val ui: StateFlow<MembersUi> = _ui.asStateFlow()
 
-    fun setJoining(open: Boolean) {
+    fun setJoining(open: Boolean) = run { trips.setJoining(tripId, open) }
+
+    fun openEndSheet() = _ui.update { it.copy(endSheetOpen = true, error = null) }
+
+    fun closeEndSheet() = _ui.update { it.copy(endSheetOpen = false) }
+
+    fun endTrip() = run {
+        trips.endTrip(tripId)
+        _ui.update { it.copy(endSheetOpen = false) }
+    }
+
+    private fun run(action: suspend () -> Unit) {
         if (_ui.value.busy) return
         viewModelScope.launch {
-            _ui.value = MembersUi(busy = true)
-            _ui.value = try {
-                trips.setJoining(tripId, open)
-                MembersUi()
+            _ui.update { it.copy(busy = true, error = null) }
+            try {
+                action()
+                _ui.update { it.copy(busy = false) }
             } catch (e: UserFacingException) {
-                MembersUi(error = e.message)
+                _ui.update { it.copy(busy = false, error = e.message) }
             }
         }
     }
@@ -193,7 +232,106 @@ fun MembersScreen(onBack: () -> Unit, viewModel: MembersViewModel = hiltViewMode
                 removed.forEach { MemberRow(it, isMe = it.uid == viewModel.myUid) }
             }
         }
+        if (t.adminUid == viewModel.myUid && t.state == TripState.ACTIVE) {
+            SecondaryButton("End trip", onClick = viewModel::openEndSheet, modifier = Modifier.fillMaxWidth(), color = c.owe)
+            Text(
+                "Ending stops all expense changes. Settling up still works.",
+                style = TripType.small,
+                color = c.secondary,
+                modifier = Modifier.fillMaxWidth(),
+                textAlign = TextAlign.Center,
+            )
+        }
     }
+
+    val t = trip
+    if (t != null && ui.endSheetOpen && t.state == TripState.ACTIVE) {
+        EndTripSheet(
+            members = current,
+            myUid = viewModel.myUid,
+            busy = ui.busy,
+            error = ui.error,
+            onEnd = viewModel::endTrip,
+            onDismiss = viewModel::closeEndSheet,
+        )
+    }
+}
+
+/**
+ * The end-trip sync gate (docs/trip-lifecycle.md, "Ending a trip"; ui-screens.md). Each phone
+ * reports how many changes it still has waiting; a phone that is offline now can only be judged
+ * by when it last reported, so that time is shown too.
+ */
+@Composable
+private fun EndTripSheet(
+    members: List<TripMember>,
+    myUid: String?,
+    busy: Boolean,
+    error: String?,
+    onEnd: () -> Unit,
+    onDismiss: () -> Unit,
+) {
+    val c = Trip.colors
+    val now = System.currentTimeMillis()
+    val waiting = members.filter { (it.syncPending ?: 0) > 0 }
+    TripBottomSheet(onDismiss = onDismiss) {
+        Text("End the trip?", style = TripType.sheetTitle, color = c.ink)
+        Text(
+            "Nobody can add, edit or delete expenses after this. Settling up still works.",
+            style = TripType.body,
+            color = c.secondary,
+        )
+        TripCard(Modifier.fillMaxWidth()) {
+            members.forEachIndexed { i, m ->
+                if (i > 0) HorizontalDivider(color = c.hairline, modifier = Modifier.padding(vertical = Space.s))
+                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Space.m)) {
+                    Avatar(m.displayName, size = 32.dp, highlighted = m.uid == myUid)
+                    Column(Modifier.weight(1f)) {
+                        Text(m.nickname.ifBlank { m.displayName }, style = TripType.bodyStrong, color = c.ink)
+                        Text(syncLine(m, now), style = TripType.small, color = c.secondary)
+                    }
+                    val pending = m.syncPending ?: 0
+                    if (pending > 0) {
+                        Icon(TripIcons.CloudOff, contentDescription = null, tint = c.warning, modifier = Modifier.size(18.dp))
+                    } else if (m.syncPending != null) {
+                        Icon(TripIcons.Check, contentDescription = null, tint = c.primary, modifier = Modifier.size(18.dp))
+                    }
+                }
+            }
+        }
+        if (waiting.isNotEmpty()) {
+            Banner(
+                "Entries still waiting on a phone are refused if you end the trip now.",
+                BannerKind.WARNING,
+            )
+        } else {
+            Text(
+                "A phone that is offline right now may still hold entries. Check the times above.",
+                style = TripType.small,
+                color = c.secondary,
+            )
+        }
+        error?.let { Text(it, style = TripType.label, color = c.owe) }
+        if (waiting.isNotEmpty()) {
+            val names = waiting.joinToString(" and ") { it.nickname.ifBlank { it.displayName.substringBefore(' ') } }
+            PrimaryButton("Wait for $names", onClick = onDismiss, modifier = Modifier.fillMaxWidth(), enabled = !busy)
+            SecondaryButton("End anyway", onClick = onEnd, modifier = Modifier.fillMaxWidth(), color = c.owe)
+        } else {
+            PrimaryButton(if (busy) "Ending…" else "End trip", onClick = onEnd, modifier = Modifier.fillMaxWidth(), enabled = !busy)
+        }
+        QuietButton("Cancel", onClick = onDismiss, modifier = Modifier.fillMaxWidth())
+    }
+}
+
+/** "Synced · 5 min ago", "2 entries waiting · 1 h ago", or "Hasn't reported yet". */
+internal fun syncLine(m: TripMember, now: Long): String {
+    val pending = m.syncPending ?: return "Hasn't reported yet"
+    val state = when (pending) {
+        0 -> "Synced"
+        1 -> "1 entry waiting"
+        else -> "$pending entries waiting"
+    }
+    return m.syncReportedAt?.let { "$state · ${formatAgo(it, now)}" } ?: state
 }
 
 @Composable

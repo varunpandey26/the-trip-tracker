@@ -1,5 +1,7 @@
 package com.thetriptracker.app.data.trips
 
+import com.google.firebase.firestore.FieldValue
+import android.util.Log
 import com.google.firebase.firestore.DocumentSnapshot
 import com.google.firebase.firestore.FirebaseFirestore
 import com.google.firebase.firestore.ListenerRegistration
@@ -95,6 +97,21 @@ class TripRepository(
         call("setNickname", mapOf("nickname" to nickname))
     }
 
+    /**
+     * Tells the group how many of my changes are still waiting (the end-trip sync gate). Written only
+     * when online, so the time says when this phone was last in touch.
+     */
+    fun reportSync(tripId: String, uid: String, pending: Int) {
+        db.document("trips/$tripId/members/$uid")
+            .update("sync", mapOf("pending" to pending, "at" to FieldValue.serverTimestamp()))
+            .addOnFailureListener { Log.w(TAG, "Sync report refused", it) }
+    }
+
+    /** Ends the trip (active → closing). Admin only; needs a connection. */
+    suspend fun endTrip(tripId: String) {
+        call("endTrip", mapOf("tripId" to tripId))
+    }
+
     /** Adds a custom category (needs a connection: the server checks the name, colour and icon are free). */
     suspend fun addCategory(tripId: String, name: String, colorKey: String, iconKey: String): String =
         call("addCategory", mapOf("tripId" to tripId, "name" to name, "colorKey" to colorKey, "iconKey" to iconKey))["categoryId"] as String
@@ -144,12 +161,15 @@ class TripRepository(
         role = if (getString("role") == "admin") MemberRole.ADMIN else MemberRole.MEMBER,
         joinedAt = millis("joinedAt"),
         removed = get("removedAt") != null,
+        syncPending = (get("sync.pending") as? Number)?.toInt(),
+        syncReportedAt = millis("sync.at"),
     )
 
     private fun DocumentSnapshot.millis(field: String): Long? =
         getTimestamp(field, DocumentSnapshot.ServerTimestampBehavior.ESTIMATE)?.toDate()?.time
 
     companion object {
+        private const val TAG = "TripRepository"
         const val OFFLINE = "Couldn't reach the server. Check your connection and try again."
         const val NEEDS_CONNECTION = "You're offline. This needs a connection, so try again when you have signal."
     }

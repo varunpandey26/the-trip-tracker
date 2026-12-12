@@ -42,6 +42,9 @@ data class TripMember(
     val role: MemberRole,
     val joinedAt: Long?,
     val removed: Boolean,
+    /** What this member's phone last reported for the end-trip gate: entries waiting, and when. Null if never. */
+    val syncPending: Int? = null,
+    val syncReportedAt: Long? = null,
 )
 
 /** The six-character trip code (docs/data-model.md, "Trip code"). Mirrors functions/src/rules.ts. */
