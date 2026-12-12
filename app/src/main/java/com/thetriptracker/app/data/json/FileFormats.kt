@@ -23,3 +23,23 @@ data class DeviceFile(
     /** "system", "light" or "dark"; anything else reads as "system". */
     val theme: String = "system",
 )
+
+/** My expense changes not yet confirmed by the server, per trip: `outbox/<tripId>.json`. Never backed up. */
+@Serializable
+data class OutboxFile(
+    val schemaVersion: Int = CURRENT_SCHEMA_VERSION,
+    val entries: List<OutboxEntryJson> = emptyList(),
+)
+
+@Serializable
+data class OutboxEntryJson(
+    val expenseId: String,
+    /** "add", "edit" or "delete". */
+    val kind: String,
+    val at: Long,
+    val amountMinor: Long,
+    val categoryId: String,
+    val note: String = "",
+    val seen: Boolean = false,
+    val rejected: Boolean = false,
+)

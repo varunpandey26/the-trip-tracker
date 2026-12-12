@@ -192,7 +192,7 @@ class ExpenseFormViewModel @Inject constructor(
         return true
     }
 
-    fun delete(expense: TripExpense) = expenses.delete(tripId, expense.id)
+    fun delete(expense: TripExpense) = expenses.delete(tripId, expense)
 
     // Custom categories (needs a connection; the server checks the name, colour and icon are free).
 

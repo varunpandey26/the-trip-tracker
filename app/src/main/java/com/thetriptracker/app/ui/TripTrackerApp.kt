@@ -6,6 +6,8 @@ import androidx.activity.result.IntentSenderRequest
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Scaffold
@@ -37,7 +39,14 @@ import com.thetriptracker.app.ui.session.Session
 import com.thetriptracker.app.ui.session.SessionViewModel
 import com.thetriptracker.app.ui.session.SignInScreen
 import com.thetriptracker.app.ui.settings.SettingsScreen
+import com.thetriptracker.app.ui.components.BannerTone
+import com.thetriptracker.app.ui.components.StatusBanner
+import com.thetriptracker.app.domain.model.OutboxEntry
+import com.thetriptracker.app.domain.model.OutboxKind
+import com.thetriptracker.app.domain.model.TripInfo
+import com.thetriptracker.app.ui.format.formatMoney
 import com.thetriptracker.app.ui.theme.Trip
+import com.thetriptracker.app.ui.theme.TripIcons
 import com.thetriptracker.app.ui.trip.MembersScreen
 import com.thetriptracker.app.ui.trip.TripDashboard
 import com.thetriptracker.app.ui.trip.TripViewModel
@@ -123,6 +132,29 @@ private fun MainNavigation() {
     }
 }
 
+/** "Couldn't add Fuel (₹500). The trip has already ended." (docs/ui-screens.md, "Banners"). */
+internal fun rejectedMessage(entry: OutboxEntry, categoryName: String, trip: TripInfo): String {
+    val what = "${entry.note.ifBlank { categoryName }} (${formatMoney(entry.amountMinor, trip.currency)})"
+    val action = when (entry.kind) {
+        OutboxKind.ADD -> "Couldn't add $what."
+        OutboxKind.EDIT -> "Couldn't save your change to $what."
+        OutboxKind.DELETE -> "Couldn't delete $what."
+    }
+    val reason = if (trip.state != TripState.ACTIVE) "The trip has already ended." else "The server didn't accept it."
+    return "$action $reason"
+}
+
+/** Offline and waiting-to-sync strips (docs/offline-and-sync.md). Nothing shows when all is synced. */
+@Composable
+private fun SyncBanners(online: Boolean, pending: Int) {
+    val waiting = if (pending == 1) "1 change waiting to sync" else "$pending changes waiting to sync"
+    when {
+        !online && pending > 0 -> StatusBanner(TripIcons.CloudOff, "You're offline. $waiting.")
+        !online -> StatusBanner(TripIcons.CloudOff, "You're offline. Changes sync when you're back.")
+        pending > 0 -> StatusBanner(TripIcons.Clock, waiting.replaceFirstChar { it.uppercase() } + ".")
+    }
+}
+
 /** An open trip: its tabs, the bottom bar, the add/edit expense sheet and the expense details. */
 @Composable
 private fun TripShell(trip: TripViewModel, form: ExpenseFormViewModel, onBack: () -> Unit, onMembers: () -> Unit) {
@@ -132,6 +164,9 @@ private fun TripShell(trip: TripViewModel, form: ExpenseFormViewModel, onBack: (
     val categories by trip.categories.collectAsStateWithLifecycle()
     val summary by trip.summary.collectAsStateWithLifecycle()
     val formState by form.form.collectAsStateWithLifecycle()
+    val online by trip.online.collectAsStateWithLifecycle()
+    val pending by trip.pendingCount.collectAsStateWithLifecycle()
+    val rejected by trip.rejected.collectAsStateWithLifecycle()
     val nav = rememberNavController()
     val entry by nav.currentBackStackEntryAsState()
     val destination = entry?.destination
@@ -155,7 +190,21 @@ private fun TripShell(trip: TripViewModel, form: ExpenseFormViewModel, onBack: (
             )
         },
     ) { padding ->
-        Box(Modifier.fillMaxSize().background(Trip.colors.background).padding(bottom = padding.calculateBottomPadding())) {
+        // The banners sit under the status bar; the screens below then skip their own status bar padding.
+        Column(Modifier.fillMaxSize().background(Trip.colors.background).padding(bottom = padding.calculateBottomPadding()).statusBarsPadding()) {
+            SyncBanners(online = online, pending = pending)
+            tripInfo?.let { t ->
+                rejected.forEach { r ->
+                    StatusBanner(
+                        icon = TripIcons.Close,
+                        text = rejectedMessage(r, Categories.find(r.categoryId, categories).name, t),
+                        tone = BannerTone.WARNING,
+                        action = "Dismiss",
+                        onAction = { trip.dismissRejected(r) },
+                    )
+                }
+            }
+            Box(Modifier.weight(1f)) {
             NavHost(navController = nav, startDestination = DashboardRoute) {
                 composable<DashboardRoute> {
                     TripDashboard(
@@ -176,6 +225,7 @@ private fun TripShell(trip: TripViewModel, form: ExpenseFormViewModel, onBack: (
                     val activity by trip.activity.collectAsStateWithLifecycle()
                     ActivityScreen(activity, members, categories, tripInfo?.currency ?: "INR", trip.myUid)
                 }
+            }
             }
         }
     }

@@ -8,6 +8,9 @@ import com.google.firebase.firestore.MetadataChanges
 import com.google.firebase.firestore.Query
 import com.thetriptracker.app.domain.model.AuditEntry
 import com.thetriptracker.app.domain.model.Category
+import com.thetriptracker.app.domain.model.DocState
+import com.thetriptracker.app.domain.model.OutboxEntry
+import com.thetriptracker.app.domain.model.OutboxKind
 import com.thetriptracker.app.domain.model.GeoFix
 import com.thetriptracker.app.domain.model.TripExpense
 import kotlinx.coroutines.channels.awaitClose
@@ -47,7 +50,12 @@ data class ExpenseEdit(
  * Phones write their own expenses straight to Firestore so it works offline: writes are queued
  * locally and the listeners show them at once. The security rules decide what the server keeps.
  */
-class ExpenseRepository(private val db: FirebaseFirestore, private val clock: Clock) {
+class ExpenseRepository(private val db: FirebaseFirestore, private val clock: Clock, private val outbox: Outbox) {
+
+    /** My changes not confirmed yet, including refused ones kept until dismissed. */
+    fun outbox(tripId: String): Flow<List<OutboxEntry>> = outbox.entries(tripId)
+
+    fun dismissRejected(tripId: String, entry: OutboxEntry) = outbox.dismiss(tripId, entry.expenseId, entry.at)
 
     /** A new random expense ID (made on the phone, no network needed). */
     fun newExpenseId(): String = db.collection("ids").document().id
@@ -60,7 +68,10 @@ class ExpenseRepository(private val db: FirebaseFirestore, private val clock: Cl
                 Log.w(TAG, "Expenses listener failed", error)
                 return@addSnapshotListener
             }
-            if (snap != null) trySend(snap.documents.mapNotNull { it.toExpense() }.sortedByDescending { it.createdAt })
+            if (snap != null) {
+                trySend(snap.documents.mapNotNull { it.toExpense() }.sortedByDescending { it.createdAt })
+                outbox.reconcile(tripId, snap.documents.associate { it.id to DocState(it.metadata.hasPendingWrites(), it.getLong("updatedAtDevice")) })
+            }
         }
         awaitClose { reg.remove() }
     }
@@ -98,6 +109,8 @@ class ExpenseRepository(private val db: FirebaseFirestore, private val clock: Cl
 
     /** Saves at once on the phone; it reaches the server when there is a connection. */
     fun add(tripId: String, expense: NewExpense) {
+        val now = clock.millis()
+        outbox.record(tripId, OutboxEntry(expense.id, OutboxKind.ADD, now, expense.amountMinor, expense.categoryId, expense.note))
         val data = hashMapOf<String, Any?>(
             "paidBy" to expense.paidBy,
             "amountMinor" to expense.amountMinor,
@@ -106,7 +119,7 @@ class ExpenseRepository(private val db: FirebaseFirestore, private val clock: Cl
             "participants" to expense.participants,
             "sharesMinor" to expense.sharesMinor,
             "createdAt" to FieldValue.serverTimestamp(),
-            "createdAtDevice" to clock.millis(),
+            "createdAtDevice" to now,
             "updatedAtDevice" to null,
             "location" to expense.location?.let {
                 mapOf("lat" to it.lat, "lng" to it.lng, "accuracyM" to it.accuracyM.toDouble(), "capturedAt" to it.capturedAt)
@@ -117,10 +130,15 @@ class ExpenseRepository(private val db: FirebaseFirestore, private val clock: Cl
             "joinSeq" to expense.joinSeq,
         )
         // Not awaited: the task finishes only when the server confirms, which may be much later.
-        db.document("trips/$tripId/expenses/${expense.id}").set(data).addOnFailureListener { Log.w(TAG, "Expense rejected", it) }
+        db.document("trips/$tripId/expenses/${expense.id}").set(data).addOnFailureListener {
+            Log.w(TAG, "Expense rejected", it)
+            outbox.markRejected(tripId, expense.id, now)
+        }
     }
 
     fun edit(tripId: String, expenseId: String, edit: ExpenseEdit) {
+        val now = clock.millis()
+        outbox.record(tripId, OutboxEntry(expenseId, OutboxKind.EDIT, now, edit.amountMinor, edit.categoryId, edit.note))
         db.document("trips/$tripId/expenses/$expenseId")
             .update(
                 mapOf(
@@ -129,17 +147,25 @@ class ExpenseRepository(private val db: FirebaseFirestore, private val clock: Cl
                     "note" to edit.note,
                     "participants" to edit.participants,
                     "sharesMinor" to edit.sharesMinor,
-                    "updatedAtDevice" to clock.millis(),
+                    "updatedAtDevice" to now,
                 ),
             )
-            .addOnFailureListener { Log.w(TAG, "Edit rejected", it) }
+            .addOnFailureListener {
+                Log.w(TAG, "Edit rejected", it)
+                outbox.markRejected(tripId, expenseId, now)
+            }
     }
 
     /** Soft delete: gone from totals and balances, kept in the activity log. */
-    fun delete(tripId: String, expenseId: String) {
-        db.document("trips/$tripId/expenses/$expenseId")
-            .update(mapOf("deleted" to true, "updatedAtDevice" to clock.millis()))
-            .addOnFailureListener { Log.w(TAG, "Delete rejected", it) }
+    fun delete(tripId: String, expense: TripExpense) {
+        val now = clock.millis()
+        outbox.record(tripId, OutboxEntry(expense.id, OutboxKind.DELETE, now, expense.amountMinor, expense.categoryId, expense.note))
+        db.document("trips/$tripId/expenses/${expense.id}")
+            .update(mapOf("deleted" to true, "updatedAtDevice" to now))
+            .addOnFailureListener {
+                Log.w(TAG, "Delete rejected", it)
+                outbox.markRejected(tripId, expense.id, now)
+            }
     }
 
     private fun DocumentSnapshot.toExpense(): TripExpense? {

@@ -57,6 +57,8 @@ import com.thetriptracker.app.ui.format.formatDay
 import com.thetriptracker.app.ui.format.formatMoney
 import com.thetriptracker.app.ui.screens.ScreenScaffold
 import com.thetriptracker.app.ui.theme.Space
+import com.thetriptracker.app.data.network.ConnectivityMonitor
+import com.thetriptracker.app.domain.model.OutboxEntry
 import com.thetriptracker.app.ui.theme.Trip
 import com.thetriptracker.app.ui.theme.TripIcons
 import com.thetriptracker.app.ui.theme.TripType
@@ -78,10 +80,12 @@ import javax.inject.Inject
 class TripViewModel @Inject constructor(
     savedState: SavedStateHandle,
     trips: TripRepository,
-    expenseRepository: ExpenseRepository,
+    private val expenseRepository: ExpenseRepository,
     auth: AuthRepository,
+    connectivity: ConnectivityMonitor,
 ) : ViewModel() {
     val tripId: String = savedState.toRoute<TripRoute>().tripId
+    val online: StateFlow<Boolean> = connectivity.online
     val myUid: String? = auth.currentUser?.uid
     private fun <T> Flow<T>.state(initial: T) = stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), initial)
 
@@ -93,6 +97,15 @@ class TripViewModel @Inject constructor(
 
     /** Read only while the Activity screen is open (docs/data-model.md, read-cost rules). */
     val activity: StateFlow<List<AuditEntry>?> = expenseRepository.auditLog(tripId).state(null)
+
+    /** My changes the server refused; they stay until dismissed (docs/offline-and-sync.md). */
+    val rejected: StateFlow<List<OutboxEntry>> =
+        expenseRepository.outbox(tripId).map { list -> list.filter { it.rejected } }.state(emptyList())
+
+    fun dismissRejected(entry: OutboxEntry) = expenseRepository.dismissRejected(tripId, entry)
+
+    /** My changes the server hasn't confirmed yet ("2 waiting to sync"). */
+    val pendingCount: StateFlow<Int> = expenses.map { list -> list.orEmpty().count { it.pending } }.state(0)
 
     val summary: StateFlow<TripSummary?> = combine(trip, members, expenses) { t, m, e ->
         if (t == null) null else TripSummary.of(t.budgetMinor, m.map { it.toMoney() }, e.orEmpty())
