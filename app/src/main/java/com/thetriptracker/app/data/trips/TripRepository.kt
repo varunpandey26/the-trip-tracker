@@ -5,6 +5,7 @@ import com.google.firebase.firestore.FirebaseFirestore
 import com.google.firebase.firestore.ListenerRegistration
 import com.google.firebase.firestore.Query
 import com.google.firebase.functions.FirebaseFunctions
+import com.thetriptracker.app.data.network.ConnectivityMonitor
 import com.google.firebase.functions.FirebaseFunctionsException
 import com.google.firebase.functions.FirebaseFunctionsException.Code
 import com.thetriptracker.app.domain.model.MemberRole
@@ -35,6 +36,7 @@ data class CreatedTrip(val tripId: String, val code: String)
 class TripRepository(
     private val db: FirebaseFirestore,
     private val functions: FirebaseFunctions,
+    private val connectivity: ConnectivityMonitor,
 ) {
 
     /** The trips [uid] is a current member of, newest first. Removed memberships are left out for now. */
@@ -97,7 +99,9 @@ class TripRepository(
     suspend fun addCategory(tripId: String, name: String, colorKey: String, iconKey: String): String =
         call("addCategory", mapOf("tripId" to tripId, "name" to name, "colorKey" to colorKey, "iconKey" to iconKey))["categoryId"] as String
 
+    /** Online-only actions (docs/offline-and-sync.md) fail at once when offline instead of waiting for a timeout. */
     private suspend fun call(name: String, data: Map<String, Any>): Map<*, *> = try {
+        if (!connectivity.online.value) throw UserFacingException(NEEDS_CONNECTION)
         functions.getHttpsCallable(name).call(data).await().getData() as? Map<*, *> ?: emptyMap<String, Any>()
     } catch (e: FirebaseFunctionsException) {
         // The server's own messages are written for people; anything else is a connection problem.
@@ -107,7 +111,7 @@ class TripRepository(
         )
         throw UserFacingException(if (readable && !e.message.isNullOrBlank()) e.message!! else OFFLINE, e)
     } catch (e: Exception) {
-        if (e is kotlinx.coroutines.CancellationException) throw e
+        if (e is kotlinx.coroutines.CancellationException || e is UserFacingException) throw e
         throw UserFacingException(OFFLINE, e)
     }
 
@@ -147,5 +151,6 @@ class TripRepository(
 
     companion object {
         const val OFFLINE = "Couldn't reach the server. Check your connection and try again."
+        const val NEEDS_CONNECTION = "You're offline. This needs a connection, so try again when you have signal."
     }
 }

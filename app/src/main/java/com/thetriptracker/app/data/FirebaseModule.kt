@@ -8,7 +8,9 @@ import com.thetriptracker.app.BuildConfig
 import com.thetriptracker.app.data.auth.AuthRepository
 import com.thetriptracker.app.data.auth.GoogleAuth
 import com.thetriptracker.app.data.expenses.ExpenseRepository
+import com.thetriptracker.app.data.expenses.Outbox
 import com.thetriptracker.app.data.location.LocationCapture
+import com.thetriptracker.app.data.network.ConnectivityMonitor
 import com.thetriptracker.app.data.trips.TripRepository
 import dagger.Module
 import dagger.Provides
@@ -47,11 +49,12 @@ object FirebaseModule {
 
     @Provides
     @Singleton
-    fun tripRepository(db: FirebaseFirestore, functions: FirebaseFunctions) = TripRepository(db, functions)
+    fun tripRepository(db: FirebaseFirestore, functions: FirebaseFunctions, connectivity: ConnectivityMonitor) =
+        TripRepository(db, functions, connectivity)
 
     @Provides
     @Singleton
-    fun expenseRepository(db: FirebaseFirestore, clock: Clock) = ExpenseRepository(db, clock)
+    fun expenseRepository(db: FirebaseFirestore, clock: Clock, outbox: Outbox) = ExpenseRepository(db, clock, outbox)
 
     @Provides
     @Singleton
